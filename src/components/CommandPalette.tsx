@@ -61,7 +61,6 @@ export function CommandPalette() {
         item.group,
         item.id.replaceAll('-', ' '),
         descriptions[item.id] ?? '',
-        ...terms,
       ].join(' ').toLowerCase();
       return terms.every((term) => searchable.includes(term)) ||
         [item.label, item.group, item.id, descriptions[item.id] ?? ''].join(' ').toLowerCase().includes(normalized);
