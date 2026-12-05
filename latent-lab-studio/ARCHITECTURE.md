@@ -18,8 +18,12 @@ This directory (`latent-lab-studio/`) is a self-contained architectural redesign
    - Added **Framer Motion** chapter transitions (`AnimatePresence`), shared-element `layoutId` active pill indicators, and animated numeric KPIs (`AnimatedMetric`).
    - Added cursor-reactive **Spotlight Cards** (`usePointerSpotlight`) driven purely by CSS variables (`--mx`, `--my`) with zero React re-renders.
    - Built an interactive **Hero VAE Dataflow Inspector** (6 clickable stages from 64×64 input to downstream probes).
-   - Added a full-screen **Figure Lightbox** (`FigureLightbox`) with zoom controls (`75%–250%`) and `Esc` close for high-resolution inspection of recorded figures.
-   - Upgraded the **Command Palette (`Ctrl+K` / `/`)** to search chapters, sections, glossary terms, and live display actions (theme & text scale).
+   - Added **Oral Defense Presenter Mode** (`AppShell`, `PreferencesContext`) with centered 1180px layout, larger reading scale, floating bottom-right control bar, and `←`/`→`/`Esc` keyboard navigation.
+   - Added a **Multi-Run 6-Curve Overlay** (`ModelChapter`) comparing all 6 controlled VAE runs simultaneously with side-by-side epoch inspection.
+   - Surfaced all **15 recorded notebook figures** inside a tabbed **Complete Notebook Figures Gallery** (`LatentChapter` & `ClassificationChapter`) with a full-screen zoomable **Figure Lightbox** (`FigureLightbox`).
+   - Added all **15 verified hyperparameter trials** (`milestoneTables.ts`, `ClassificationChapter`) + full 10-column **Table 1.3** (including Training Time, Inference Latency ms/img, and Peak GPU Memory MB).
+   - Added **Official Milestone 1 Tables (1.1–1.4)** with 1-click **Copy LaTeX** and **Download CSV**, plus **Oral Defense Q&A** & **Submission Readiness / AI Disclosure** (`ReviewChapter`).
+   - Upgraded the **Command Palette (`Ctrl+K` / `/`)** to search chapters, all 23 sections, glossary terms, and live display actions (theme, text scale, presenter mode).
 
 ---
 

@@ -1,14 +1,35 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronRight, CircleDashed, Info, Link2, Search, XCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CircleDashed,
+  Copy,
+  Download,
+  Info,
+  Link2,
+  Search,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
 import { codeSnippets } from '../../data/codeSnippets';
 import { glossary, requirements, type EvidenceStatus } from '../../data/project';
+import {
+  defenseQuestions,
+  getOfficialMilestoneTables,
+  tableToCsv,
+  tableToLatex,
+} from '../../data/milestoneTables';
 import { SECTION_TO_CHAPTER, type ChapterId } from '../../data/chapters';
 import {
   Callout,
   CodeBlock,
+  EvidenceBadge,
   MathFormula,
   SectionHeader,
   Segmented,
+  Tabs,
 } from '../ui/primitives';
 
 export function ReviewChapter({
@@ -16,12 +37,37 @@ export function ReviewChapter({
 }: {
   onNavigate: (chapter: ChapterId, sectionId?: string) => void;
 }) {
+  const tables = useMemo(() => getOfficialMilestoneTables(), []);
+  const [activeTableId, setActiveTableId] = useState<'t1_1' | 't1_2' | 't1_3' | 't1_4'>('t1_2');
+  const [copiedLatex, setCopiedLatex] = useState(false);
+  const [openDefenseId, setOpenDefenseId] = useState<string>('q-likelihood');
+
   const [statusFilter, setStatusFilter] = useState<'all' | EvidenceStatus>('all');
   const [codeGroup, setCodeGroup] = useState('All');
   const [codeQuery, setCodeQuery] = useState('');
   const [expandedCode, setExpandedCode] = useState<Set<string>>(() => new Set(['loss']));
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [activeTermIdx, setActiveTermIdx] = useState(0);
+
+  const activeTable = tables.find((t) => t.id === activeTableId) ?? tables[0];
+
+  const handleCopyLatex = () => {
+    const tex = tableToLatex(activeTable.caption, activeTable.latexLabel, activeTable.headers, activeTable.rows);
+    navigator.clipboard?.writeText(tex);
+    setCopiedLatex(true);
+    window.setTimeout(() => setCopiedLatex(false), 1800);
+  };
+
+  const handleDownloadCsv = () => {
+    const csv = tableToCsv(activeTable.headers, activeTable.rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeTable.id}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const reqCounts = useMemo(
     () =>
@@ -56,11 +102,157 @@ export function ReviewChapter({
 
   return (
     <div className="chapter-sections">
-      {/* SECTION 18: REQUIREMENTS AUDIT */}
+      {/* SECTION 19: OFFICIAL MILESTONE 1 TABLES */}
+      <section id="milestone-tables" className="section-block stack-md">
+        <SectionHeader
+          id="milestone-tables"
+          number="19"
+          eyebrow="CSE473 Report Ready"
+          title="Official Milestone 1 Tables (1.1 – 1.4)."
+          description="Inspect the four required tables from Table 2 of the project brief, copy report-ready LaTeX, or download verified CSV files."
+          actions={<EvidenceBadge kind="actual">PDF Page 4 · Table 2</EvidenceBadge>}
+        />
+
+        <Tabs
+          label="Official Milestone 1 Tables"
+          value={activeTableId}
+          onChange={setActiveTableId}
+          options={tables.map((t) => ({ value: t.id, label: t.title }))}
+        />
+
+        <div className="card card-elevated stack-md">
+          <div className="spread">
+            <div>
+              <h3>{activeTable.title}</h3>
+              <p className="small">{activeTable.subtitle}</p>
+            </div>
+            <div className="row-wrap">
+              <button type="button" className="btn sm" onClick={handleCopyLatex}>
+                {copiedLatex ? <Check size={16} className="green" /> : <Copy size={16} />}
+                <span>{copiedLatex ? 'Copied LaTeX!' : 'Copy LaTeX'}</span>
+              </button>
+              <button type="button" className="btn sm primary" onClick={handleDownloadCsv}>
+                <Download size={16} />
+                <span>Download CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  {activeTable.headers.map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {activeTable.rows.map((row, idx) => (
+                  <tr key={idx}>
+                    {row.map((cell, cIdx) => (
+                      <td key={cIdx} className={cIdx > 0 ? 'mono' : ''}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 20: ORAL DEFENSE & SUBMISSION READINESS */}
+      <section id="defense-brief" className="section-block stack-md">
+        <SectionHeader
+          id="defense-brief"
+          number="20"
+          eyebrow="Oral Defense & Governance"
+          title="Oral defense briefs, submission checklist & AI disclosure."
+          description="Concise, evidence-backed answers to every theoretical and methodological question in the Milestone 1 assessment rubric."
+        />
+
+        <div className="stack-md">
+          {defenseQuestions.map((dq) => {
+            const isOpen = openDefenseId === dq.id;
+            return (
+              <div key={dq.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenDefenseId(isOpen ? '' : dq.id)}
+                  style={{
+                    width: '100%',
+                    border: 0,
+                    background: 'transparent',
+                    padding: '18px 24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 14,
+                    textAlign: 'left',
+                  }}
+                >
+                  <div>
+                    <span className="caption mono" style={{ color: 'var(--accent)', display: 'block', marginBottom: 4 }}>
+                      {dq.rubricRef}
+                    </span>
+                    <strong style={{ fontSize: '1.1rem' }}>{dq.question}</strong>
+                  </div>
+                  {isOpen ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+                </button>
+                {isOpen && (
+                  <div className="stack-md" style={{ padding: '0 24px 22px' }}>
+                    <p>{dq.answer}</p>
+                    <div className="callout info">
+                      <strong>Notebook Reference:</strong> {dq.evidence}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="grid-2">
+          <div className="card stack-md">
+            <div className="row-wrap">
+              <ShieldCheck size={22} className="green" />
+              <h3>Milestone 1 Submission Readiness</h3>
+            </div>
+            <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 10, color: 'var(--text-secondary)' }}>
+              <li>Keep official graded GitHub repo <strong>private</strong> with all 5 members + teaching team added, PR merge-commit only, tagged <code>m1-final</code>.</li>
+              <li>Commit <code>results/predictions.md</code> before main runs and store SHA-256 hashes in <code>results/checkpoints.csv</code>.</li>
+              <li>Archive <code>reconstructions_val.png</code>, the 10-class preprocessed grid, and the reproducible subset-builder script.</li>
+              <li>Include the generated Git Contribution Table & weekly commits chart in <code>report/</code>.</li>
+            </ul>
+          </div>
+
+          <div className="card card-elevated stack-md">
+            <div className="row-wrap">
+              <Info size={22} className="accent" />
+              <h3>AI-Tool Disclosure (PDF Page 8)</h3>
+            </div>
+            <p className="small">
+              In compliance with CSE473 academic integrity rules, disclose all tools used in your Milestone 1 report:
+            </p>
+            <div className="callout simulation">
+              <strong>Recommended Report Statement:</strong> PyTorch VAE, training loops, latent evaluations, and classifier
+              benchmarks were run by the team on Google Colab (Tesla T4) in <code>Copy_of_CI_Project.ipynb</code> /{' '}
+              <code>CI_Project_(2).ipynb</code>. AI coding assistance (Antigravity / Gemini) was used to build the
+              interactive visualization studio (<code>latent-lab-studio/</code>) and refactor verification tooling; all
+              experimental numbers remain strictly derived from recorded notebook outputs.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 21: REQUIREMENTS AUDIT */}
       <section id="coverage" className="section-block stack-md">
         <SectionHeader
           id="coverage"
-          number="18"
+          number="21"
           eyebrow="Requirements Audit"
           title="What is proven — and what is missing."
           description="All 18 Milestone 1 requirements mapped transparently to notebook evidence, outputs, and missing repository artifacts."
@@ -148,11 +340,11 @@ export function ReviewChapter({
         </div>
       </section>
 
-      {/* SECTION 19: CODE EXPLORER */}
+      {/* SECTION 22: CODE EXPLORER */}
       <section id="code" className="section-block stack-md">
         <SectionHeader
           id="code"
-          number="19"
+          number="22"
           eyebrow="Notebook Code Explorer"
           title="Read the real implementation, traced by cell."
           description="Search PyTorch and NumPy implementations from Copy_of_CI_Project.ipynb with explicit inputs, operations, and outputs."
@@ -255,11 +447,11 @@ export function ReviewChapter({
         </div>
       </section>
 
-      {/* SECTION 20: GLOSSARY */}
+      {/* SECTION 23: GLOSSARY */}
       <section id="glossary" className="section-block stack-md">
         <SectionHeader
           id="glossary"
-          number="20"
+          number="23"
           eyebrow="Scientific Glossary"
           title="Shared technical vocabulary."
           description="Search plain-language explanations, formal definitions, KaTeX equations, and exact project usage."

@@ -12,6 +12,7 @@ import {
   RangeField,
   SectionHeader,
   Segmented,
+  Tabs,
 } from '../ui/primitives';
 
 interface LatentPoint {
@@ -100,6 +101,7 @@ export function LatentChapter() {
   // Traversal & interpolation state
   const [travSeq, setTravSeq] = useState<'dim36' | 'dim67'>('dim36');
   const [interpPair, setInterpPair] = useState('cocker-loaf');
+  const [figureTab, setFigureTab] = useState<'projections' | 'overlap' | 'traversals' | 'interpolations'>('projections');
 
   useEffect(() => {
     let alive = true;
@@ -505,11 +507,110 @@ export function LatentChapter() {
           </div>
         </div>
 
-        <FigureCard
-          src="/assets/figures/umap-comparison.webp"
-          alt="UMAP comparison between VAE and fine-tuned representations"
-          caption="Notebook Cell 65 output. VAE and fine-tuned UMAP projections are fitted separately; click to inspect full resolution."
-        />
+        <div className="card card-elevated stack-md">
+          <div className="spread">
+            <div>
+              <h3>Complete Notebook Figures Gallery</h3>
+              <p className="small">All recorded Milestone 1 latent-space figures from the notebook. Click any figure to inspect full resolution.</p>
+            </div>
+            <EvidenceBadge kind="actual">12 latent figures</EvidenceBadge>
+          </div>
+
+          <Tabs
+            label="Notebook figure categories"
+            value={figureTab}
+            onChange={setFigureTab}
+            options={[
+              { value: 'projections', label: 'Projections (6)' },
+              { value: 'overlap', label: 'Class Overlap' },
+              { value: 'traversals', label: 'Traversals (2)' },
+              { value: 'interpolations', label: 'Interpolations (3)' },
+            ]}
+          />
+
+          {figureTab === 'projections' && (
+            <div className="grid-2">
+              <FigureCard
+                src="/assets/figures/umap-comparison.webp"
+                alt="UMAP comparison between VAE and fine-tuned representations"
+                caption="Cell 65: VAE vs fine-tuned UMAP fitted separately."
+              />
+              <FigureCard
+                src="/assets/figures/tsne-val-means.webp"
+                alt="t-SNE projection of validation posterior means"
+                caption="Cell 35: Direct 2D t-SNE projection of 1,282 VAL posterior means."
+              />
+              <FigureCard
+                src="/assets/figures/latent-comparative.webp"
+                alt="Comparative latent space projections"
+                caption="Cell 24: PCA(20) + cosine t-SNE & UMAP comparative projection view."
+              />
+              <FigureCard
+                src="/assets/figures/latent-per-class.webp"
+                alt="Per-class latent space distribution"
+                caption="Cell 24: Per-class density and highlight breakdown across all 10 classes."
+              />
+              <FigureCard
+                src="/assets/figures/umap-vae.webp"
+                alt="Frozen VAE encoder UMAP"
+                caption="Cell 65: Standalone UMAP projection of frozen VAE posterior means."
+              />
+              <FigureCard
+                src="/assets/figures/umap-finetuned.webp"
+                alt="Fine-tuned encoder UMAP"
+                caption="Cell 65: Standalone UMAP projection after end-to-end fine-tuning."
+              />
+            </div>
+          )}
+
+          {figureTab === 'overlap' && (
+            <div className="stack-md">
+              <FigureCard
+                src="/assets/figures/overlap-examples.webp"
+                alt="Recorded class overlap examples in latent space"
+                caption="Cell 24–25: Visual comparison of the most overlapping class pairs in cosine k-NN (Cocker ↔ Sussex spaniel: 57 mutual errors; Partridge ↔ Cicada: 45; Pirate ↔ Wing: 39)."
+              />
+              <Callout variant="info" title="Why these classes overlap">
+                Without label supervision, the reconstruction objective groups images by global color palette, fur/foliage texture, and silhouette rather than fine-grained semantic taxonomy (e.g., two spaniel breeds or camouflaged insects on natural backgrounds).
+              </Callout>
+            </div>
+          )}
+
+          {figureTab === 'traversals' && (
+            <div className="grid-2">
+              <FigureCard
+                src="/assets/figures/traversal-upgraded.webp"
+                alt="Upgraded traversal along top 4 active latent dimensions"
+                caption="Cell 25: Multi-dimension latent traversal (−3 to +3 SD) along top active directions."
+              />
+              <FigureCard
+                src="/assets/figures/traversal-recorded.webp"
+                alt="Recorded traversal for dimensions 36 and 67"
+                caption="Cell 42: Recorded 7-step traversal of dimensions 36 and 67 on cocker spaniel."
+              />
+            </div>
+          )}
+
+          {figureTab === 'interpolations' && (
+            <div className="grid-2">
+              <FigureCard
+                src="/assets/figures/interpolation-upgraded.webp"
+                alt="Multi-pair latent space interpolations"
+                caption="Cell 26: Linear latent interpolations across multiple class pairs."
+              />
+              <FigureCard
+                src="/assets/figures/interpolation-recorded.webp"
+                alt="Primary cocker spaniel to French loaf interpolation"
+                caption="Cell 47: 11-step recorded interpolation between cocker spaniel and French loaf."
+              />
+              <FigureCard
+                src="/assets/figures/interpolation-originals.webp"
+                alt="Original endpoint validation images for interpolation"
+                caption="Cell 45: Original ground-truth endpoint images before encoding and decoding."
+              />
+            </div>
+          )}
+        </div>
       </section>
 
       {/* SECTION 12: TRAVERSAL */}

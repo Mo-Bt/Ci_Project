@@ -24,7 +24,7 @@ export function CommandPalette({
   onOpen: () => void;
   onNavigate: (chapter: ChapterId, sectionId?: string) => void;
 }) {
-  const { theme, toggleTheme, setScale } = usePreferences();
+  const { theme, toggleTheme, setScale, presenter, togglePresenter } = usePreferences();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,6 +81,17 @@ export function CommandPalette({
 
     const actionItems: PaletteItem[] = [
       {
+        id: 'act-presenter',
+        title: presenter ? 'Exit Oral Defense Presenter Mode' : 'Enter Oral Defense Presenter Mode',
+        subtitle: 'Hide sidebar, enlarge reading scale, and navigate chapters with ← / → keys',
+        badge: 'Action',
+        keywords: 'presenter defense oral presentation slide fullscreen',
+        action: () => {
+          togglePresenter();
+          onClose();
+        },
+      },
+      {
         id: 'act-theme',
         title: `Switch to ${theme === 'dark' ? 'Light Paper' : 'Dark Studio'} Theme`,
         subtitle: 'Toggle high-contrast color theme immediately',
@@ -128,7 +139,7 @@ export function CommandPalette({
     }));
 
     return [...sectionItems, ...actionItems, ...glossaryItems];
-  }, [theme, toggleTheme, setScale, onNavigate, onClose]);
+  }, [theme, toggleTheme, setScale, presenter, togglePresenter, onNavigate, onClose]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

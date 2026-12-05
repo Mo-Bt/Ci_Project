@@ -9,6 +9,9 @@ interface PreferencesContextValue {
   toggleTheme: () => void;
   scale: TextScale;
   setScale: (scale: TextScale) => void;
+  presenter: boolean;
+  setPresenter: (value: boolean) => void;
+  togglePresenter: () => void;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -34,6 +37,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return 'standard';
   });
 
+  const [presenter, setPresenter] = useState(false);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -54,7 +59,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [scale]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-presenter', presenter ? 'true' : 'false');
+  }, [presenter]);
+
   const toggleTheme = () => setThemeState((current) => (current === 'dark' ? 'light' : 'dark'));
+  const togglePresenter = () => setPresenter((current) => !current);
 
   return (
     <PreferencesContext.Provider
@@ -64,6 +74,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         toggleTheme,
         scale,
         setScale: setScaleState,
+        presenter,
+        setPresenter,
+        togglePresenter,
       }}
     >
       {children}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BrainCircuit, Command, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BrainCircuit, Command, Menu, Moon, Presentation, Search, Sun, X } from 'lucide-react';
 import { CHAPTERS, type ChapterId } from '../../data/chapters';
 import { usePreferences, type TextScale } from '../../context/PreferencesContext';
 
@@ -19,7 +19,7 @@ export function AppShell({
   onSelectChapter: (chapter: ChapterId, sectionId?: string) => void;
   onOpenSearch: () => void;
 }) {
-  const { theme, toggleTheme, scale, setScale } = usePreferences();
+  const { theme, toggleTheme, scale, setScale, presenter, togglePresenter, setPresenter } = usePreferences();
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -66,7 +66,7 @@ export function AppShell({
               <span className="brand-name">
                 Latent<span>Lab</span> Studio
               </span>
-              <span className="brand-sub">Milestone 1 · ImageNet VAE</span>
+              <span className="brand-sub">CSE473 · Ain Shams Univ · Milestone 1</span>
             </span>
           </button>
 
@@ -113,6 +113,17 @@ export function AppShell({
 
             <button
               type="button"
+              className={`btn sm present-btn ${presenter ? 'primary' : ''}`}
+              onClick={togglePresenter}
+              aria-pressed={presenter}
+              title="Toggle Oral Defense Presenter Mode (Arrow keys navigate chapters)"
+            >
+              <Presentation size={18} />
+              <span className="present-btn-label">{presenter ? 'Presenting' : 'Present'}</span>
+            </button>
+
+            <button
+              type="button"
               className="icon-btn"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
@@ -149,6 +160,48 @@ export function AppShell({
 
         <div className="scroll-progress-bar" style={{ width: `${progress * 100}%` }} />
       </header>
+
+      {presenter && (() => {
+        const idx = CHAPTERS.findIndex((c) => c.id === activeChapter);
+        const prev = idx > 0 ? CHAPTERS[idx - 1] : null;
+        const next = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+        return (
+          <div className="presenter-bar" role="region" aria-label="Presenter controls">
+            <span className="mono caption" style={{ color: 'var(--accent)', fontWeight: 700 }}>
+              CH {String(idx + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!prev}
+              onClick={() => prev && onSelectChapter(prev.id)}
+              aria-label="Previous chapter"
+            >
+              <ArrowLeft size={16} />
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              className="btn sm"
+              disabled={!next}
+              onClick={() => next && onSelectChapter(next.id)}
+              aria-label="Next chapter"
+            >
+              <span>Next</span>
+              <ArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={() => setPresenter(false)}
+              title="Exit Presenter Mode (Esc)"
+            >
+              <X size={16} />
+              <span>Exit</span>
+            </button>
+          </div>
+        );
+      })()}
 
       {mobileOpen && (
         <div

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CHAPTERS, SECTION_TO_CHAPTER, type ChapterId } from './data/chapters';
-import { PreferencesProvider } from './context/PreferencesContext';
+import { PreferencesProvider, usePreferences } from './context/PreferencesContext';
 import { LightboxProvider } from './context/LightboxContext';
 import { AppShell } from './components/layout/AppShell';
 import { ChapterSidebar } from './components/layout/ChapterSidebar';
@@ -33,13 +33,14 @@ function resolveInitialChapter(): ChapterId {
   return asChapter ? asChapter.id : 'overview';
 }
 
-export default function App() {
+function StudioWorkspace() {
   const [activeChapter, setActiveChapter] = useState<ChapterId>(resolveInitialChapter);
   const [pendingSection, setPendingSection] = useState<string | null>(() => {
     const hash = window.location.hash.replace('#', '');
     return hash && SECTION_TO_CHAPTER[hash] ? hash : null;
   });
   const [searchOpen, setSearchOpen] = useState(false);
+  const { presenter, setPresenter } = usePreferences();
 
   const navigate = useCallback((chapter: ChapterId, sectionId?: string) => {
     setActiveChapter(chapter);
@@ -58,6 +59,31 @@ export default function App() {
     const el = document.getElementById(sectionId);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
+
+  useEffect(() => {
+    if (!presenter) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+      if (typing || searchOpen) return;
+      const idx = CHAPTERS.findIndex((c) => c.id === activeChapter);
+      if (event.key === 'ArrowRight' && idx < CHAPTERS.length - 1) {
+        event.preventDefault();
+        navigate(CHAPTERS[idx + 1].id);
+      } else if (event.key === 'ArrowLeft' && idx > 0) {
+        event.preventDefault();
+        navigate(CHAPTERS[idx - 1].id);
+      } else if (event.key === 'Escape') {
+        setPresenter(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [presenter, activeChapter, navigate, searchOpen, setPresenter]);
 
   useEffect(() => {
     if (!pendingSection) return;
@@ -88,65 +114,71 @@ export default function App() {
   }, []);
 
   return (
+    <LightboxProvider>
+      <AppShell
+        activeChapter={activeChapter}
+        onSelectChapter={navigate}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+
+      <CommandPalette
+        open={searchOpen}
+        onOpen={() => setSearchOpen(true)}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={navigate}
+      />
+
+      <FigureLightbox />
+
+      <main id="studio-content" className="studio-main">
+        <div className="container">
+          <div className="workspace-grid">
+            <ChapterSidebar
+              activeChapter={activeChapter}
+              onJumpSection={jumpInChapter}
+              onOpenSearch={() => setSearchOpen(true)}
+            />
+
+            <div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeChapter}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  <Suspense
+                    fallback={
+                      <div className="card" style={{ padding: 48, textAlign: 'center' }}>
+                        Loading chapter workspace…
+                      </div>
+                    }
+                  >
+                    {activeChapter === 'overview' && <OverviewChapter onNavigate={navigate} />}
+                    {activeChapter === 'labs' && <LabsChapter />}
+                    {activeChapter === 'model' && <ModelChapter onNavigate={navigate} />}
+                    {activeChapter === 'latent' && <LatentChapter />}
+                    {activeChapter === 'classification' && <ClassificationChapter />}
+                    {activeChapter === 'review' && <ReviewChapter onNavigate={navigate} />}
+                  </Suspense>
+                </motion.div>
+              </AnimatePresence>
+
+              <ChapterFooterNav activeChapter={activeChapter} onSelectChapter={navigate} />
+            </div>
+          </div>
+        </div>
+      </main>
+    </LightboxProvider>
+  );
+}
+
+export default function App() {
+  return (
     <MotionConfig reducedMotion="user">
       <PreferencesProvider>
-        <LightboxProvider>
-          <AppShell
-            activeChapter={activeChapter}
-            onSelectChapter={navigate}
-            onOpenSearch={() => setSearchOpen(true)}
-          />
-
-          <CommandPalette
-            open={searchOpen}
-            onOpen={() => setSearchOpen(true)}
-            onClose={() => setSearchOpen(false)}
-            onNavigate={navigate}
-          />
-
-          <FigureLightbox />
-
-          <main id="studio-content" className="studio-main">
-            <div className="container">
-              <div className="workspace-grid">
-                <ChapterSidebar
-                  activeChapter={activeChapter}
-                  onJumpSection={jumpInChapter}
-                  onOpenSearch={() => setSearchOpen(true)}
-                />
-
-                <div>
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeChapter}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.22 }}
-                    >
-                      <Suspense
-                        fallback={
-                          <div className="card" style={{ padding: 48, textAlign: 'center' }}>
-                            Loading chapter workspace…
-                          </div>
-                        }
-                      >
-                        {activeChapter === 'overview' && <OverviewChapter onNavigate={navigate} />}
-                        {activeChapter === 'labs' && <LabsChapter />}
-                        {activeChapter === 'model' && <ModelChapter onNavigate={navigate} />}
-                        {activeChapter === 'latent' && <LatentChapter />}
-                        {activeChapter === 'classification' && <ClassificationChapter />}
-                        {activeChapter === 'review' && <ReviewChapter onNavigate={navigate} />}
-                      </Suspense>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <ChapterFooterNav activeChapter={activeChapter} onSelectChapter={navigate} />
-                </div>
-              </div>
-            </div>
-          </main>
-        </LightboxProvider>
+        <StudioWorkspace />
       </PreferencesProvider>
     </MotionConfig>
   );

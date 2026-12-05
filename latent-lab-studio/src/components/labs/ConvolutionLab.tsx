@@ -433,14 +433,21 @@ export function ConvolutionLab() {
         </div>
 
         <CodeBlock
-          title="ResidualBlock · Notebook Cell 10"
-          code={`class ResidualBlock(nn.Module):
-    def __init__(self, in_ch, out_ch, stride=1):
+          title="ResBlock · Notebook Cell 3 (vae_model.py)"
+          code={`class ResBlock(nn.Module):
+    def __init__(self, channels):
         super().__init__()
-        self.conv1 = nn.Conv2d(in_ch, out_ch, 3, stride, 1, bias=False)
-        self.bn1 = nn.BatchNorm2d(out_ch)
-        self.conv2 = nn.Conv2d(out_ch, out_ch, 3, 1, 1, bias=False)
-        # BatchNorm + LeakyReLU(0.2) + skip connection`}
+        self.conv = nn.Sequential(
+            nn.Conv2d(channels, channels, 3, 1, 1),
+            nn.BatchNorm2d(channels),
+            nn.LeakyReLU(0.2, inplace=True),
+            nn.Conv2d(channels, channels, 3, 1, 1),
+            nn.BatchNorm2d(channels),
+        )
+        self.act = nn.LeakyReLU(0.2, inplace=True)
+
+    def forward(self, x):
+        return self.act(x + self.conv(x))`}
         />
       </div>
     </div>

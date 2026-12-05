@@ -83,8 +83,8 @@ export function ChapterFooterNav({
             </div>
           </div>
           <div className="footer-meta">
-            <span>Source: <code>Copy_of_CI_Project.ipynb</code> · zero-based cell indices</span>
-            <span>Milestone 1 scope · 6 controlled VAE runs · 13,318 images</span>
+            <span>Ain Shams University · Faculty of Engineering · Mechatronics · CSE473 (Fall 2026)</span>
+            <span>Source: <code>Copy_of_CI_Project.ipynb</code> & <code>CI_Project_(2).ipynb</code> · 6 VAE runs · 13,318 images</span>
           </div>
         </div>
       </footer>

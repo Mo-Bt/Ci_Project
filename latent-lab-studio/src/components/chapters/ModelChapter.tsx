@@ -50,6 +50,15 @@ interface EpochPoint {
   latent_dim: number;
 }
 
+const RUN_COLORS: Record<string, string> = {
+  exp1_baseline: '#38bdf8',
+  exp2_latent32: '#f472b6',
+  exp3_latent256: '#a78bfa',
+  'exp4_beta0.5': '#fbbf24',
+  exp5_beta4: '#fb7185',
+  exp6_warmup: '#34d399',
+};
+
 const histories = trainingCurves as Record<string, EpochPoint[]>;
 
 export function ModelChapter({
@@ -75,8 +84,13 @@ export function ModelChapter({
     { target: 1, prediction: 0.9, mu: 1.2, logvar: -1.0 },
   ]);
 
-  // Training state
-  const [run, setRun] = useState('exp1_baseline');
+  // Training state (multi-run overlay)
+  const [selectedRuns, setSelectedRuns] = useState<string[]>([
+    'exp1_baseline',
+    'exp4_beta0.5',
+    'exp5_beta4',
+  ]);
+  const [focusRun, setFocusRun] = useState('exp1_baseline');
   const [metric, setMetric] = useState<'train_recon_bce' | 'train_kl' | 'val_neg_elbo' | 'val_mse'>('train_recon_bce');
   const [epoch, setEpoch] = useState(50);
   const [warmupEnabled, setWarmupEnabled] = useState(true);
@@ -95,9 +109,8 @@ export function ModelChapter({
       0,
     ) / samples.length;
 
-  const currentRun = vaeRuns.find((item) => item.name === run)!;
-  const history = histories[run];
-  const point = history[Math.min(epoch, 50) - 1];
+  const activeRunList = selectedRuns.length > 0 ? selectedRuns : ['exp1_baseline'];
+  const currentRun = vaeRuns.find((item) => item.name === focusRun) ?? vaeRuns[0];
   const betaSeries = useMemo(
     () =>
       Array.from({ length: 50 }, (_, idx) => ({
@@ -106,6 +119,16 @@ export function ModelChapter({
       })),
     [currentRun.beta, warmupEnabled],
   );
+
+  const toggleRun = (name: string) => {
+    setFocusRun(name);
+    setSelectedRuns((curr) => {
+      if (curr.includes(name)) {
+        return curr.length > 1 ? curr.filter((r) => r !== name) : curr;
+      }
+      return [...curr, name];
+    });
+  };
 
   return (
     <div className="chapter-sections">
@@ -540,10 +563,41 @@ export function ModelChapter({
           <div className="card card-elevated stack-md">
             <div className="spread">
               <div>
-                <h3>{run}</h3>
-                <p className="caption">Recorded per-epoch metrics</p>
+                <h3>Multi-Run 50-Epoch Comparison ({activeRunList.length} active)</h3>
+                <p className="caption">Toggle runs or presets on the right to compare loss trajectories side-by-side.</p>
               </div>
               <EvidenceBadge kind="actual">Actual run history</EvidenceBadge>
+            </div>
+
+            <div className="row-wrap">
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setSelectedRuns(vaeRuns.map((r) => r.name))}
+              >
+                Compare All 6
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setSelectedRuns(['exp1_baseline', 'exp4_beta0.5', 'exp5_beta4'])}
+              >
+                β Sweep (0.5 / 1 / 4)
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setSelectedRuns(['exp1_baseline', 'exp2_latent32', 'exp3_latent256'])}
+              >
+                Latent z (32 / 128 / 256)
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setSelectedRuns(['exp1_baseline', 'exp6_warmup'])}
+              >
+                Baseline vs Warm-up
+              </button>
             </div>
 
             <Segmented
@@ -559,13 +613,11 @@ export function ModelChapter({
             />
 
             <LineChart
-              series={[
-                {
-                  name: run,
-                  color: '#38bdf8',
-                  points: history.map((item) => ({ x: item.epoch, y: item[metric] })),
-                },
-              ]}
+              series={activeRunList.map((runName) => ({
+                name: vaeRuns.find((r) => r.name === runName)?.short ?? runName,
+                color: RUN_COLORS[runName] ?? '#38bdf8',
+                points: histories[runName].map((item) => ({ x: item.epoch, y: item[metric] })),
+              }))}
               xLabel="Epoch"
               yLabel={
                 metric === 'train_recon_bce'
@@ -580,70 +632,95 @@ export function ModelChapter({
               yFormat={(v) => (metric === 'val_mse' ? v.toFixed(3) : v.toFixed(0))}
             />
 
-            <RangeField label="Inspect epoch" value={epoch} min={1} max={50} onChange={setEpoch} />
+            <RangeField label="Inspect epoch across active runs" value={epoch} min={1} max={50} onChange={setEpoch} />
 
-            <div className="grid-4">
-              <div className="card" style={{ padding: 12 }}>
-                <span className="field-label">Epoch</span>
-                <strong className="mono">{epoch}</strong>
-              </div>
-              <div className="card" style={{ padding: 12 }}>
-                <span className="field-label">TRAIN BCE</span>
-                <strong className="mono">{point.train_recon_bce.toFixed(1)}</strong>
-              </div>
-              <div className="card" style={{ padding: 12 }}>
-                <span className="field-label">TRAIN KL</span>
-                <strong className="mono">{point.train_kl.toFixed(1)}</strong>
-              </div>
-              <div className="card" style={{ padding: 12 }}>
-                <span className="field-label">VAL −ELBO</span>
-                <strong className="mono accent">{point.val_neg_elbo.toFixed(1)}</strong>
-              </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Run (Epoch {epoch})</th>
+                    <th>TRAIN BCE</th>
+                    <th>TRAIN KL</th>
+                    <th>VAL −ELBO</th>
+                    <th>VAL MSE</th>
+                    <th>Active</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeRunList.map((runName) => {
+                    const meta = vaeRuns.find((r) => r.name === runName)!;
+                    const ep = histories[runName][Math.min(epoch, 50) - 1];
+                    return (
+                      <tr key={runName}>
+                        <td>
+                          <span
+                            className="class-dot"
+                            style={{ display: 'inline-block', marginRight: 8, backgroundColor: RUN_COLORS[runName] }}
+                          />
+                          <strong>{meta.short}</strong>
+                        </td>
+                        <td className="mono">{ep.train_recon_bce.toFixed(1)}</td>
+                        <td className="mono">{ep.train_kl.toFixed(1)}</td>
+                        <td className="mono accent">{ep.val_neg_elbo.toFixed(1)}</td>
+                        <td className="mono">{ep.val_mse.toFixed(5)}</td>
+                        <td className="mono">
+                          {ep.active_units}/{ep.latent_dim}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
 
           <div className="card stack-md">
             <div>
               <h3>Six Controlled Runs</h3>
-              <p className="caption">Select a run to plot its 50-epoch trajectory.</p>
+              <p className="caption">Click to toggle curves on the overlay chart.</p>
             </div>
             <div className="stack-md" style={{ gap: 8 }}>
-              {vaeRuns.map((item) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  onClick={() => {
-                    setRun(item.name);
-                    setEpoch(50);
-                  }}
-                  className="card"
-                  style={{
-                    padding: '12px 16px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    borderColor: run === item.name ? 'var(--accent)' : 'var(--border)',
-                    background: run === item.name ? 'var(--accent-soft)' : 'var(--bg-elevated)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <div>
-                    <strong>
-                      {item.short}
-                      {item.selected && (
-                        <span className="evidence-badge actual" style={{ marginLeft: 8, padding: '2px 8px' }}>
-                          selected
+              {vaeRuns.map((item) => {
+                const active = activeRunList.includes(item.name);
+                return (
+                  <button
+                    key={item.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleRun(item.name)}
+                    className="card"
+                    style={{
+                      padding: '12px 16px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      borderColor: active ? RUN_COLORS[item.name] : 'var(--border)',
+                      background: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                      textAlign: 'left',
+                      opacity: active ? 1 : 0.65,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span className="class-dot" style={{ backgroundColor: RUN_COLORS[item.name] }} />
+                      <div>
+                        <strong>
+                          {item.short}
+                          {item.selected && (
+                            <span className="evidence-badge actual" style={{ marginLeft: 8, padding: '2px 8px' }}>
+                              selected
+                            </span>
+                          )}
+                        </strong>
+                        <span className="caption" style={{ display: 'block' }}>
+                          z={item.latentDim} · β={item.beta}
+                          {item.warmup ? ' · warm-up' : ''}
                         </span>
-                      )}
-                    </strong>
-                    <span className="caption" style={{ display: 'block' }}>
-                      z={item.latentDim} · β={item.beta}
-                      {item.warmup ? ' · warm-up' : ''}
-                    </span>
-                  </div>
-                  <strong className="mono">{item.valNegElbo.toFixed(1)}</strong>
-                </button>
-              ))}
+                      </div>
+                    </div>
+                    <strong className="mono">{item.valNegElbo.toFixed(1)}</strong>
+                  </button>
+                );
+              })}
             </div>
             <Callout variant="success" title="Selected Model">
               <code>exp1_baseline</code> achieves the lowest final VAL −ELBO (7,073.88) and drives all downstream

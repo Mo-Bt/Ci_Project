@@ -83,7 +83,8 @@ export const CHAPTERS: ChapterMeta[] = [
       { id: 'classification', number: '14', label: 'Encoder Comparison', description: 'Frozen linear/MLP probes vs fine-tuned VAE encoder vs supervised & ResNet-18 baselines.', keywords: ['linear probe', 'mlp probe', 'fine-tuned', 'supervised', 'resnet-18'] },
       { id: 'classification-demo', number: '15', label: 'Decision Explorer', description: 'Replay official TEST confusion counts and inspect why live checkpoint inference is disabled.', keywords: ['precision', 'recall', 'f1', 'limits', 'privacy'] },
       { id: 'label-efficiency', number: '16', label: 'Label Efficiency', description: 'Compare 10% (1,154 labels) vs 100% (11,536 labels) across 3 random seeds.', keywords: ['10%', '100%', 'budget', 'seeds'] },
-      { id: 'evaluation', number: '17', label: 'Confusion Matrix & Results', description: 'Interactive 10×10 TEST heatmap, top directional confusions, and full results table.', keywords: ['confusion matrix', 'macro-f1', 'sussex', 'cocker', '0.732'] },
+      { id: 'hyperparameter-trials', number: '17', label: 'Hyperparameter Trials', description: 'All 15 recorded VAL tuning trials across probes, fine-tuning, and supervised baseline.', keywords: ['trials', 'hyperparameter', 'lr', 'tuning', '8 trials'] },
+      { id: 'evaluation', number: '18', label: 'Confusion Matrix & Table 1.3', description: 'Interactive 10×10 TEST heatmap, top directional confusions, and complete Table 1.3.', keywords: ['confusion matrix', 'macro-f1', 'sussex', 'cocker', '0.732', 'gpu', 'latency'] },
     ],
   },
   {
@@ -91,11 +92,13 @@ export const CHAPTERS: ChapterMeta[] = [
     index: '06',
     title: 'Review & Code',
     shortTitle: 'Review',
-    description: 'Milestone 1 requirements audit, searchable notebook code explorer, and scientific glossary.',
+    description: 'Official Tables 1.1–1.4, Oral Defense Q&A, 18-item audit, code explorer, and glossary.',
     sections: [
-      { id: 'coverage', number: '18', label: 'Requirements Audit', description: 'Honest mapping of all 18 Milestone 1 requirements to implemented evidence and gaps.', keywords: ['r1', 'r18', 'implemented', 'missing', 'partial', 'unverifiable'] },
-      { id: 'code', number: '19', label: 'Notebook Code Explorer', description: 'Searchable Python code snippets traced to zero-based cells of Copy_of_CI_Project.ipynb.', keywords: ['python', 'pytorch', 'cell', 'snippet', 'code'] },
-      { id: 'glossary', number: '20', label: 'Scientific Glossary', description: 'Plain-language, technical, mathematical, and project-specific definitions.', keywords: ['terms', 'definitions', 'formulas'] },
+      { id: 'milestone-tables', number: '19', label: 'Official Tables (1.1–1.4)', description: 'Interactive Milestone 1 tables with one-click LaTeX copy and CSV export.', keywords: ['table 1.1', 'table 1.2', 'table 1.3', 'table 1.4', 'latex', 'csv', 'export'] },
+      { id: 'defense-brief', number: '20', label: 'Oral Defense & Submission', description: 'Rubric Q&A briefs, repository readiness checklist, and AI-tool disclosure.', keywords: ['oral', 'defense', 'submission', 'ai disclosure', 'm1-final', 'checkpoints'] },
+      { id: 'coverage', number: '21', label: 'Requirements Audit', description: 'Honest mapping of all 18 Milestone 1 requirements to implemented evidence and gaps.', keywords: ['r1', 'r18', 'implemented', 'missing', 'partial', 'unverifiable'] },
+      { id: 'code', number: '22', label: 'Notebook Code Explorer', description: 'Searchable Python code snippets traced to zero-based cells of Copy_of_CI_Project.ipynb.', keywords: ['python', 'pytorch', 'cell', 'snippet', 'code'] },
+      { id: 'glossary', number: '23', label: 'Scientific Glossary', description: 'Plain-language, technical, mathematical, and project-specific definitions.', keywords: ['terms', 'definitions', 'formulas'] },
     ],
   },
 ];

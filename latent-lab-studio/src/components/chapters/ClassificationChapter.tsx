@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Image as ImageIcon, Network, ScanSearch, Target, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Image as ImageIcon, Network, ScanSearch, Target, X } from 'lucide-react';
 import { classes, classifierMetrics, classifierMethods, confusionMatrix, confusionMeta } from '../../data/project';
+import { hyperparameterTrials, type HyperparameterTrial } from '../../data/milestoneTables';
 import { BarChart } from '../ui/Charts';
 import {
   Callout,
@@ -19,6 +20,7 @@ export function ClassificationChapter() {
 
   const [labelsBudget, setLabelsBudget] = useState<10 | 100>(10);
   const [budgetMethod, setBudgetMethod] = useState('finetuned_encoder');
+  const [trialFilter, setTrialFilter] = useState<'all' | HyperparameterTrial['method']>('all');
 
   const [rowIdx, setRowIdx] = useState(2);
   const [colIdx, setColIdx] = useState(1);
@@ -385,13 +387,88 @@ export function ClassificationChapter() {
             </p>
           </div>
         </div>
+
+        <FigureCard
+          src="/assets/figures/label-efficiency.webp"
+          alt="Label efficiency comparison across 10% and 100% label budgets"
+          caption="Notebook Cell 62 output: 10% (1,154 stratified labels, 3 seeds) vs 100% (11,536 labels). Click to inspect full resolution."
+        />
       </section>
 
-      {/* SECTION 17: CONFUSION MATRIX & EVALUATION */}
+      {/* SECTION 17: HYPERPARAMETER TRIALS */}
+      <section id="hyperparameter-trials" className="section-block stack-md">
+        <SectionHeader
+          id="hyperparameter-trials"
+          number="17"
+          eyebrow="Tuning Protocol Compliance"
+          title="All 15 recorded hyperparameter trials (≤ 8 per model)."
+          description="CSE473 rules cap tuning at 8 trials per model on 100% labels and require reporting every trial. Frozen probes and end-to-end encoders were selected strictly by VAL macro-F1."
+          actions={<EvidenceBadge kind="actual">Cells 58–59 · 15 trials</EvidenceBadge>}
+        />
+
+        <Segmented
+          label="Filter trials by model"
+          value={trialFilter}
+          onChange={setTrialFilter}
+          options={[
+            { value: 'all', label: 'All (15)' },
+            { value: 'linear_probe', label: 'Linear Probe (4/8)' },
+            { value: 'mlp_probe', label: 'MLP Probe (4/8)' },
+            { value: 'finetuned_encoder', label: 'Fine-Tuned (4/8)' },
+            { value: 'supervised_baseline', label: 'Supervised (3/8)' },
+          ]}
+        />
+
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Trial</th>
+                <th>Hyperparameters</th>
+                <th>VAL Accuracy</th>
+                <th>VAL Macro-F1</th>
+                <th>Selection</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hyperparameterTrials
+                .filter((t) => trialFilter === 'all' || t.method === trialFilter)
+                .map((t) => (
+                  <tr key={`${t.method}-${t.trial}`} className={t.chosen ? 'highlight-row' : ''}>
+                    <td>
+                      <strong>{t.methodLabel}</strong>
+                    </td>
+                    <td className="mono">
+                      {t.trial} / {t.maxTrials}
+                    </td>
+                    <td>
+                      <code>{t.settings}</code>
+                    </td>
+                    <td className="mono">{t.valAcc.toFixed(3)}</td>
+                    <td className="mono">{t.valF1.toFixed(3)}</td>
+                    <td>
+                      {t.chosen ? (
+                        <span className="evidence-badge actual">
+                          <Check size={14} />
+                          <span>Chosen</span>
+                        </span>
+                      ) : (
+                        <span className="caption">Tested</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* SECTION 18: CONFUSION MATRIX & EVALUATION */}
       <section id="evaluation" className="section-block stack-md">
         <SectionHeader
           id="evaluation"
-          number="17"
+          number="18"
           eyebrow="Evaluation & Confusion Matrix"
           title="The final evidence, including its limits."
           description="Explore the interactive 10×10 TEST confusion matrix for the VAL-selected best project model (Supervised baseline · 100% labels · seed 1)."
@@ -558,6 +635,9 @@ export function ClassificationChapter() {
                 <th>TEST Acc</th>
                 <th>TEST F1</th>
                 <th>Trainable Params</th>
+                <th>Train Time (s)</th>
+                <th>Infer (ms)</th>
+                <th>Peak GPU (MB)</th>
               </tr>
             </thead>
             <tbody>
@@ -584,6 +664,9 @@ export function ClassificationChapter() {
                     {item.testF1.toFixed(3)} ± {item.testF1Std.toFixed(3)}
                   </td>
                   <td className="mono">{item.trainableParams.toLocaleString()}</td>
+                  <td className="mono">{item.trainTimeS.toFixed(1)}</td>
+                  <td className="mono">{item.inferMs.toFixed(3)}</td>
+                  <td className="mono">{item.peakGpuMemMb}</td>
                 </tr>
               ))}
             </tbody>

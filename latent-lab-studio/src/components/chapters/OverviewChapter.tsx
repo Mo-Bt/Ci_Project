@@ -123,8 +123,8 @@ export function OverviewChapter({
             transition={{ duration: 0.35 }}
           >
             <div className="eyebrow">
-              <span>MILESTONE 01</span>
-              <span>{project.course}</span>
+              <span>AIN SHAMS UNIVERSITY · CSE473 · FALL 2026</span>
+              <span>MECHATRONICS ENGINEERING · MILESTONE 1</span>
             </div>
             <h1>
               Learning <span className="gradient-text">ImageNet</span>
