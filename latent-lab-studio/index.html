@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-scale="standard">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b14" />
+    <meta
+      name="description"
+      content="Latent Lab Studio — An interactive scientific workbench for ImageNet representation learning with convolutional VAEs and supervised classification."
+    />
+    <title>Latent Lab Studio — ImageNet Representation Learning · Milestone 1</title>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('latent-lab-theme');
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', theme);
+          }
+          var scale = localStorage.getItem('latent-lab-scale');
+          if (scale === 'standard' || scale === 'large' || scale === 'xlarge') {
+            document.documentElement.setAttribute('data-scale', scale);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
