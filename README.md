@@ -12,7 +12,7 @@ The application distinguishes **actual implementation**, **recorded experimental
 
 ## Run locally
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 22.12+ and npm (matching the current Vite/Vitest toolchain).
 
 ```bash
 npm install
@@ -52,16 +52,20 @@ npm run test:ui
 
 ## Application architecture
 
-- **React 19 + TypeScript + Vite 6** single-page application.
+- **React 19 + TypeScript + Vite 8** single-page application, with Vitest 5 for scientific tests.
 - **Central evidence data** in `src/data/project.ts`: dataset, six VAE runs, classifier metrics, confusion matrix, requirement assessments, and glossary.
 - **Traceable architecture metadata** in `src/data/architecture.ts` and notebook snippets in `src/data/codeSnippets.ts`.
 - **Recorded training histories** in `src/data/trainingCurves.json`; no curve values are synthesized.
 - **Scientific utilities** in `src/utils/science.ts`: output-size arithmetic, float32 cross-correlation, BCE, Gaussian KL, interpolation, warm-up, and formatting.
+- **Research workspace shell** in `components/shell/`: persistent five-chapter sidebar, mobile drawer, scroll spy, reading progress, command palette, and persisted reading-size/sidebar preferences.
+- **Canonical navigation model** in `data/navigation.ts`: all 20 section IDs, five chapter definitions, descriptions, and icon metadata in one place.
 - **Shared image-lab state** in `ImageLabProvider.tsx`: one selected image drives pixel inspection, preprocessing, tensor layout conversion, and the convolution playground.
 - **Real local image processing** with Canvas 2D: decode, resize to 64×64, flip preview, RGB/channel inspection, `/255` normalization, and planar NCHW conversion.
 - **SVG charts and scatter plots** avoid a heavyweight chart runtime. The latent plot renders 1,282 recorded points and supports class filtering and point selection.
 - **Lazy-loaded section bundles**, lazy-loaded images, local-only assets, and no runtime model download.
-- **Accessibility**: semantic sections, skip link, keyboard-operable controls, visible focus, ARIA labels/states, Escape-to-close menu, responsive layouts, and reduced-motion CSS.
+- **Accessibility**: semantic sections, skip link, keyboard-operable tabs, visible focus, ARIA labels/states, focus-trapped dialogs, Escape-to-close overlays, 44px-class touch targets, responsive layouts, and reduced-motion CSS.
+- **Readable typography**: locally bundled Public Sans (body), Manrope (display/interface), Source Serif 4 (editorial accents), and JetBrains Mono (code/data), with three persisted reading sizes.
+- **Modular design system**: ordered CSS modules for tokens, base typography, shell, components, sections, labs, and responsive behavior.
 - **Evidence badges and callouts** are part of the content model, not decorative labels.
 
 ### Main source layout
@@ -70,22 +74,24 @@ npm run test:ui
 src/
   App.tsx                       section composition and lazy boundaries
   main.tsx                      React entry point
-  styles.css                    dark scientific design system and responsive rules
+  styles.css                    ordered stylesheet entry point
+  styles/                       tokens, base, shell, components, sections, labs, responsive
   components/
     charts.tsx                  SVG line/bar charts
     ui.tsx                      sections, badges, math, code, playback controls
+    shell/                      workspace navigation, dialogs, chapter markers
     labs/
       ImageLabProvider.tsx      shared local image/tensor state
       ImageExplorer.tsx         pixel, tensor, preprocessing, convolution sections
       ConvolutionLab.tsx        interactive kernel/stride/padding playground
     sections/
-      Overview.tsx              navigation, hero, pipeline, dataset, footer
+      Overview.tsx              hero, research answer, pipeline, dataset, footer
       Model.tsx                 architecture, VAE math, training
       Latent.tsx                experiments, latent space, traversal, interpolation
       Classification.tsx        encoder comparison, demo, label efficiency, evaluation
       Review.tsx                requirements, code explorer, glossary
   data/                        structured notebook evidence and metadata
-  hooks/                       reveal, reduced-motion, playback helpers
+  hooks/                       reveal, reduced-motion, playback, persisted preferences
   utils/                       scientific calculations and tests
 public/
   assets/figures/              recorded notebook figures
@@ -127,7 +133,9 @@ All 20 required sections appear in order:
 19. Searchable, expandable, cell-traceable code explorer
 20. Searchable technical glossary
 
-Interactions include upload and drag/drop, pixel selection, channel toggles, tensor layout/batch controls, kernel editing, stride/padding movement, animation play/pause/reverse/reset/step, posterior sampling controls, β and warm-up controls, epoch scrubbing, chart inspection, class filtering, latent point selection, classifier selection, matrix exploration, requirement filtering, code search/expansion, glossary search, navigation progress, and mobile section navigation.
+The workspace opens with the measured short answer: fine-tuning reaches 66.3% mean TEST accuracy versus 72.0% for the supervised baseline, while a frozen linear probe reaches 37.6%. The best individual project-trained classifier remains the supervised baseline at 73.2%.
+
+Interactions include upload and drag/drop, pixel selection, channel toggles, tensor layout/batch controls, kernel editing, stride/padding movement, animation play/pause/reverse/reset/step, posterior sampling controls, β and warm-up controls, epoch scrubbing, chart inspection, class filtering, latent point selection, classifier selection, matrix exploration, requirement filtering, code search/expansion, glossary search, command-palette navigation, chapter progress, reading-size controls, collapsible desktop navigation, and a grouped mobile chapter drawer.
 
 ---
 
@@ -154,14 +162,14 @@ Interactions include upload and drag/drop, pixel selection, channel toggles, ten
 
 ### Six VAE runs
 
-| Run | Latent | β | Warm-up | Final VAL −ELBO | VAL MSE | VAL KL |
-|---|---:|---:|---:|---:|---:|---:|
-| `exp1_baseline` | 128 | 1 | no | **7073.881686** | 0.010946 | 105.031268 |
-| `exp2_latent32` | 32 | 1 | no | 7471.952494 | 0.016486 | 73.620967 |
-| `exp3_latent256` | 256 | 1 | no | 7078.550201 | 0.011247 | 103.359003 |
-| `exp4_beta0.5` | 128 | 0.5 | no | 7081.549367 | 0.009563 | 159.845367 |
-| `exp5_beta4` | 128 | 4 | no | 7162.741676 | 0.015674 | 40.843789 |
-| `exp6_warmup` | 128 | 1 | yes | 7089.250821 | 0.010999 | 108.519326 |
+| Run              | Latent |   β | Warm-up | Final VAL −ELBO |  VAL MSE |     VAL KL |
+| ---------------- | -----: | --: | ------: | --------------: | -------: | ---------: |
+| `exp1_baseline`  |    128 |   1 |      no | **7073.881686** | 0.010946 | 105.031268 |
+| `exp2_latent32`  |     32 |   1 |      no |     7471.952494 | 0.016486 |  73.620967 |
+| `exp3_latent256` |    256 |   1 |      no |     7078.550201 | 0.011247 | 103.359003 |
+| `exp4_beta0.5`   |    128 | 0.5 |      no |     7081.549367 | 0.009563 | 159.845367 |
+| `exp5_beta4`     |    128 |   4 |      no |     7162.741676 | 0.015674 |  40.843789 |
+| `exp6_warmup`    |    128 |   1 |     yes |     7089.250821 | 0.010999 | 108.519326 |
 
 `exp1_baseline` is selected by lowest final VAL negative ELBO. It has **15,287,619 parameters** and **128/128 active units**. The earlier 10-epoch notebook table selected `exp6_warmup`; the website keeps that stale intermediate result separate from the final 50-epoch selection.
 
@@ -169,17 +177,17 @@ Interactions include upload and drag/drop, pixel selection, channel toggles, ten
 
 Mean ± standard deviation over seeds 0/1/2:
 
-| Method | Labels | TEST accuracy | TEST macro-F1 |
-|---|---:|---:|---:|
-| Linear probe | 100% | 0.376 ± 0.014 | 0.374 ± 0.015 |
-| MLP probe | 100% | 0.460 ± 0.014 | 0.460 ± 0.013 |
-| Fine-tuned encoder | 100% | 0.663 ± 0.025 | 0.666 ± 0.024 |
-| Supervised baseline | 100% | 0.720 ± 0.016 | 0.721 ± 0.016 |
-| Pretrained ResNet-18 reference | 100% | 0.924 ± 0.000 | 0.924 ± 0.000 |
-| Linear probe | 10% | 0.328 ± 0.010 | 0.326 ± 0.009 |
-| MLP probe | 10% | 0.353 ± 0.021 | 0.350 ± 0.018 |
-| Fine-tuned encoder | 10% | 0.428 ± 0.025 | 0.425 ± 0.023 |
-| Supervised baseline | 10% | 0.442 ± 0.032 | 0.439 ± 0.034 |
+| Method                         | Labels | TEST accuracy | TEST macro-F1 |
+| ------------------------------ | -----: | ------------: | ------------: |
+| Linear probe                   |   100% | 0.376 ± 0.014 | 0.374 ± 0.015 |
+| MLP probe                      |   100% | 0.460 ± 0.014 | 0.460 ± 0.013 |
+| Fine-tuned encoder             |   100% | 0.663 ± 0.025 | 0.666 ± 0.024 |
+| Supervised baseline            |   100% | 0.720 ± 0.016 | 0.721 ± 0.016 |
+| Pretrained ResNet-18 reference |   100% | 0.924 ± 0.000 | 0.924 ± 0.000 |
+| Linear probe                   |    10% | 0.328 ± 0.010 | 0.326 ± 0.009 |
+| MLP probe                      |    10% | 0.353 ± 0.021 | 0.350 ± 0.018 |
+| Fine-tuned encoder             |    10% | 0.428 ± 0.025 | 0.425 ± 0.023 |
+| Supervised baseline            |    10% | 0.442 ± 0.032 | 0.439 ± 0.034 |
 
 The pretrained reference is an upper reference only; its VAL score is withheld because ImageNet pretraining overlaps the evaluation data.
 
@@ -246,18 +254,18 @@ These are disclosed in the requirements section and README rather than invented.
 
 Validated in the delivery workspace:
 
-| Check | Result |
-|---|---|
-| `npm run lint` | Passed, no errors or warnings |
-| `npm run typecheck` | Passed |
-| `npm test` | Passed — 1 file, 7 scientific tests |
-| `npm run build` | Passed — Vite production build |
-| Production preview smoke test | Passed — 20 sections, no runtime errors, no broken images |
-| `npm run test:ui` | Passed — 4 Playwright tests |
-| Desktop browser inspection | 1440×1000; all 20 sections rendered |
-| Mobile browser inspection | 390×844; menu/navigation usable; no page-level horizontal overflow |
-| Runtime errors | No page errors or console errors in the section-rendering test |
-| Image loading | No broken images after scrolling all sections |
+| Check                         | Result                                                             |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `npm run lint`                | Passed, no errors or warnings                                      |
+| `npm run typecheck`           | Passed                                                             |
+| `npm test`                    | Passed — 1 file, 7 scientific tests                                |
+| `npm run build`               | Passed — Vite production build                                     |
+| Production preview smoke test | Passed — 20 sections, no runtime errors, no broken images          |
+| `npm run test:ui`             | Passed — 4 Playwright tests                                        |
+| Desktop browser inspection    | 1440×1000; all 20 sections rendered                                |
+| Mobile browser inspection     | 390×844; menu/navigation usable; no page-level horizontal overflow |
+| Runtime errors                | No page errors or console errors in the section-rendering test     |
+| Image loading                 | No broken images after scrolling all sections                      |
 
 Browser checks cover section order/rendering, pipeline selection, upload and pixel inspection, channel toggles, preprocessing layout/flip state, convolution movement, VAE loss controls, training-run selection, latent class filtering, traversal stepping, recorded classification counts, label budgets, code/glossary search, mobile navigation, and overflow. Screenshots were inspected during development and remain under ignored `.research/browser/`.
 
@@ -293,3 +301,11 @@ The authoritative notebook `Copy_of_CI_Project.ipynb` was not modified.
 - No force-push, branch switch, or Drive write was used
 
 After a successful delivery commit, `git status --short` should show a clean working tree; ignored research/download/build artifacts are intentionally not tracked.
+
+---
+
+## Redesign delivery
+
+The senior-engineer redesign is specified in `REFACTOR_PLAN.md` and implemented as an editorial research workspace. It preserves the original 20-section order and all scientific evidence while replacing the compact demo presentation with larger type, explicit chapter narrative, a direct research answer, consistent evidence treatment, responsive technical layouts, and purposeful interaction feedback.
+
+The dependency audit is clean after upgrading Vite, Vitest, and KaTeX. No ImageNet data, credentials, checkpoints, or private paths were added.
