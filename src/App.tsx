@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { AppShell } from "./components/shell/AppShell";
 import { ChapterMarker } from "./components/shell/ChapterMarker";
+import { ResearchSnapshot } from "./components/ResearchSnapshot";
 import {
   Hero,
   PipelineSection,
@@ -93,6 +94,7 @@ export default function App() {
   return (
     <AppShell>
       <Hero />
+      <ResearchSnapshot />
       <ChapterMarker chapter="frame" />
       <PipelineSection />
       <DatasetSection />
