@@ -50,6 +50,10 @@ npm run test:ui
 
 ---
 
+## Experience refresh (December 2026)
+
+The current experience includes an evidence-first research snapshot immediately below the hero and a searchable command palette. Use **Ctrl/Cmd + K** or **/** to search all 20 sections, labs, and technical topics; use the arrow keys and Enter to navigate. The visual system adds a higher-contrast teal/blue palette, clearer reading rhythm, responsive summary cards, and refined focus states while retaining the original evidence labels and scientific content.
+
 ## Application architecture
 
 - **React 19 + TypeScript + Vite 6** single-page application.
