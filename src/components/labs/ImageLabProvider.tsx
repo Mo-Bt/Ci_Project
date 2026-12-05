@@ -1,6 +1,14 @@
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-type Layout = 'NHWC' | 'NCHW';
+type Layout = "NHWC" | "NCHW";
 
 interface ImageLabContextValue {
   src: string | null;
@@ -30,15 +38,19 @@ interface ImageLabContextValue {
 const ImageLabContext = createContext<ImageLabContextValue | null>(null);
 
 export function ImageLabProvider({ children }: { children: ReactNode }) {
-  const [src, setSrc] = useState<string | null>('/assets/samples/cocker-spaniel-1.webp');
-  const [name, setName] = useState('cocker-spaniel-1.webp');
-  const [provenance, setProvenance] = useState('Recorded VAL sample cropped from notebook Cell 25. Figure pixels are display raster values, not the raw ImageNet file.');
+  const [src, setSrc] = useState<string | null>(
+    "/assets/samples/cocker-spaniel-1.webp",
+  );
+  const [name, setName] = useState("cocker-spaniel-1.webp");
+  const [provenance, setProvenance] = useState(
+    "Recorded VAL sample cropped from notebook Cell 25. Figure pixels are display raster values, not the raw ImageNet file.",
+  );
   const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [flip, setFlip] = useState(false);
   const [normalize, setNormalize] = useState(true);
-  const [layout, setLayout] = useState<Layout>('NCHW');
+  const [layout, setLayout] = useState<Layout>("NCHW");
   const [batchSize, setBatchSize] = useState(1);
   const objectUrl = useRef<string | null>(null);
 
@@ -46,33 +58,47 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
     if (!src) return;
     let cancelled = false;
     setLoading(true);
-    setError('');
+    setError("");
     const next = new Image();
     next.onload = () => {
       if (cancelled) return;
+      if (next.naturalWidth * next.naturalHeight > 12_000_000) {
+        setError(
+          "This image has more than 12 megapixels. Choose a smaller image for local pixel inspection.",
+        );
+        setLoading(false);
+        return;
+      }
       setImage(next);
       setLoading(false);
     };
     next.onerror = () => {
       if (cancelled) return;
-      setError('The image could not be decoded. Try a PNG, JPEG, WebP or GIF file.');
+      setError(
+        "The image could not be decoded. Try a PNG, JPEG, WebP or GIF file.",
+      );
       setLoading(false);
     };
     next.src = src;
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [src]);
 
-  useEffect(() => () => {
-    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    },
+    [],
+  );
 
   const loadFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setError('Unsupported file type. Choose an image file.');
+    if (!file.type.startsWith("image/")) {
+      setError("Unsupported file type. Choose an image file.");
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
-      setError('This image is larger than 12 MB. Choose a smaller file.');
+      setError("This image is larger than 12 MB. Choose a smaller file.");
       return;
     }
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -80,8 +106,10 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
     objectUrl.current = url;
     setSrc(url);
     setName(file.name);
-    setProvenance('Local device image. Processing stays in this browser tab and is never uploaded.');
-    setError('');
+    setProvenance(
+      "Local device image. Processing stays in this browser tab and is never uploaded.",
+    );
+    setError("");
   };
 
   const selectSample = (nextSrc: string, nextName: string) => {
@@ -91,19 +119,17 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
     }
     setSrc(nextSrc);
     setName(nextName);
-    setProvenance('Recorded VAL sample cropped from notebook Cell 25. Figure pixels are display raster values, not the raw ImageNet file.');
+    setProvenance(
+      "Recorded VAL sample cropped from notebook Cell 25. Figure pixels are display raster values, not the raw ImageNet file.",
+    );
   };
 
   const originalData = useMemo(() => {
     if (!image) return null;
-    if (image.naturalWidth * image.naturalHeight > 12_000_000) {
-      setError('This image has more than 12 megapixels. Choose a smaller image for local pixel inspection.');
-      return null;
-    }
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
     context.drawImage(image, 0, 0);
     return context.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -111,13 +137,13 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
 
   const resizedData = useMemo(() => {
     if (!image) return null;
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = 64;
     canvas.height = 64;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
     context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
+    context.imageSmoothingQuality = "high";
     if (flip) {
       context.translate(64, 0);
       context.scale(-1, 1);
@@ -128,7 +154,7 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
 
   const normalizedData = useMemo(() => {
     if (!resizedData) return null;
-    const output = new Float32Array(resizedData.length / 4 * 3);
+    const output = new Float32Array((resizedData.length / 4) * 3);
     let pointer = 0;
     for (let index = 0; index < resizedData.length; index += 4) {
       output[pointer++] = resizedData[index] / 255;
@@ -140,7 +166,7 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
 
   const modelData = useMemo(() => {
     if (!normalizedData) return null;
-    if (layout === 'NHWC') return normalizedData;
+    if (layout === "NHWC") return normalizedData;
     const planar = new Float32Array(normalizedData.length);
     const plane = 64 * 64;
     for (let channel = 0; channel < 3; channel++) {
@@ -152,19 +178,40 @@ export function ImageLabProvider({ children }: { children: ReactNode }) {
   }, [normalizedData, layout]);
 
   const value: ImageLabContextValue = {
-    src, name, provenance, image,
+    src,
+    name,
+    provenance,
+    image,
     width: image?.naturalWidth ?? 0,
     height: image?.naturalHeight ?? 0,
-    originalData, resizedData, normalizedData, modelData,
-    error, loading, loadFile, selectSample,
-    flip, setFlip, normalize, setNormalize, layout, setLayout, batchSize, setBatchSize,
+    originalData,
+    resizedData,
+    normalizedData,
+    modelData,
+    error,
+    loading,
+    loadFile,
+    selectSample,
+    flip,
+    setFlip,
+    normalize,
+    setNormalize,
+    layout,
+    setLayout,
+    batchSize,
+    setBatchSize,
   };
-  return <ImageLabContext.Provider value={value}>{children}</ImageLabContext.Provider>;
+  return (
+    <ImageLabContext.Provider value={value}>
+      {children}
+    </ImageLabContext.Provider>
+  );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useImageLab() {
   const context = useContext(ImageLabContext);
-  if (!context) throw new Error('useImageLab must be used inside ImageLabProvider.');
+  if (!context)
+    throw new Error("useImageLab must be used inside ImageLabProvider.");
   return context;
 }

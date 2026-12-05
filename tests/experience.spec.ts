@@ -10,9 +10,9 @@ test('the first-screen research snapshot explains the measured conclusion', asyn
 test('the command palette opens with Ctrl+K and navigates to a matching section', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Control+k');
-  const dialog = page.getByRole('dialog', { name: /where would you like to go/i });
+  const dialog = page.getByRole('dialog', { name: 'Search the research workspace' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('searchbox').fill('latent space');
+  await dialog.getByRole('textbox', { name: 'Search sections and glossary' }).fill('latent space');
   const result = dialog.getByRole('option', { name: /latent space/i });
   await expect(result).toBeVisible();
   await result.click();

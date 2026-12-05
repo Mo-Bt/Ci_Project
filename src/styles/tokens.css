@@ -1,0 +1,59 @@
+:root {
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Manrope", var(--font-sans);
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --bg: #f8f9f7;
+  --surface: #ffffff;
+  --surface-soft: #f1f3ef;
+  --surface-raised: #ffffff;
+  --ink: #17211d;
+  --ink-soft: #44514a;
+  --muted: #69756e;
+  --muted-2: #89928d;
+  --line: #dfe4df;
+  --line-strong: #c9d1cb;
+  --green: #18764b;
+  --green-bright: #b8ec68;
+  --green-soft: #e8f4e9;
+  --blue: #3869df;
+  --violet: #7552c8;
+  --orange: #b96320;
+  --red: #b63838;
+  --yellow: #946c08;
+  --sidebar: #101914;
+  --sidebar-ink: #ecf1eb;
+  --sidebar-muted: #8d9c92;
+  --sidebar-line: #2a372f;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 88px;
+
+  --radius-sm: 7px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --shadow-sm: 0 1px 2px rgb(19 35 26 / 5%);
+  --shadow: 0 10px 35px rgb(19 35 26 / 7%);
+  --shadow-lg: 0 24px 70px rgb(10 25 17 / 14%);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sidebar-width: 272px;
+  --sidebar-collapsed-width: 78px;
+  --topbar-height: 68px;
+  --reading-scale: 1;
+}
+
+:root[data-text-size="compact"] {
+  --reading-scale: 0.94;
+}
+:root[data-text-size="large"] {
+  --reading-scale: 1.1;
+}

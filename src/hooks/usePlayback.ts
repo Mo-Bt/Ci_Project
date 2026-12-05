@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type FrameUpdate = number | ((index: number) => number | void);
 
-export function usePlayback({ min = 0, max = 1, step = 0.01, speed = 0.25, interval }: { min?: number; max?: number; step?: number; speed?: number; interval?: number }) {
+export function usePlayback({
+  min = 0,
+  max = 1,
+  step = 0.01,
+  speed = 0.25,
+  interval,
+}: {
+  min?: number;
+  max?: number;
+  step?: number;
+  speed?: number;
+  interval?: number;
+}) {
   const [value, setValue] = useState(min);
   const [playing, setPlaying] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -13,19 +25,24 @@ export function usePlayback({ min = 0, max = 1, step = 0.01, speed = 0.25, inter
 
   const stop = useCallback(() => {
     setPlaying(false);
-    if (frame.current !== null && interval === undefined) cancelAnimationFrame(frame.current);
-    if (frame.current !== null && interval !== undefined) window.clearInterval(frame.current);
+    if (frame.current !== null && interval === undefined)
+      cancelAnimationFrame(frame.current);
+    if (frame.current !== null && interval !== undefined)
+      window.clearInterval(frame.current);
     frame.current = null;
     last.current = null;
   }, [interval]);
 
-  const play = useCallback((onFrame?: FrameUpdate, nextDirection: 1 | -1 = direction) => {
-    updater.current = onFrame;
-    cursor.current = value;
-    if (onFrame) stop();
-    setDirection(nextDirection);
-    setPlaying(true);
-  }, [direction, stop, value]);
+  const play = useCallback(
+    (onFrame?: FrameUpdate, nextDirection: 1 | -1 = direction) => {
+      updater.current = onFrame;
+      cursor.current = value;
+      if (onFrame) stop();
+      setDirection(nextDirection);
+      setPlaying(true);
+    },
+    [direction, stop, value],
+  );
 
   useEffect(() => {
     if (!playing) return;
@@ -33,10 +50,13 @@ export function usePlayback({ min = 0, max = 1, step = 0.01, speed = 0.25, inter
       frame.current = window.setInterval(() => {
         if (updater.current) {
           const current = cursor.current;
-          const next = typeof updater.current === 'function' ? updater.current(current) : updater.current;
-          if (typeof next === 'number') {
+          const next =
+            typeof updater.current === "function"
+              ? updater.current(current)
+              : updater.current;
+          if (typeof next === "number") {
             cursor.current = next;
-            if (typeof updater.current !== 'function') setValue(next);
+            if (typeof updater.current !== "function") setValue(next);
           } else {
             cursor.current = current + 1;
           }
@@ -53,10 +73,13 @@ export function usePlayback({ min = 0, max = 1, step = 0.01, speed = 0.25, inter
       last.current = time;
       if (updater.current) {
         const current = cursor.current;
-        const next = typeof updater.current === 'function' ? updater.current(current) : updater.current;
-        if (typeof next === 'number') {
+        const next =
+          typeof updater.current === "function"
+            ? updater.current(current)
+            : updater.current;
+        if (typeof next === "number") {
           cursor.current = next;
-          if (typeof updater.current !== 'function') setValue(next);
+          if (typeof updater.current !== "function") setValue(next);
         } else {
           cursor.current = current + 1;
         }
@@ -92,10 +115,15 @@ export function usePlayback({ min = 0, max = 1, step = 0.01, speed = 0.25, inter
     updater.current = undefined;
   }, [min, stop]);
 
-  const nudge = useCallback((amount: number) => {
-    stop();
-    setValue((current) => Math.min(max, Math.max(min, current + amount * step)));
-  }, [max, min, step, stop]);
+  const nudge = useCallback(
+    (amount: number) => {
+      stop();
+      setValue((current) =>
+        Math.min(max, Math.max(min, current + amount * step)),
+      );
+    },
+    [max, min, step, stop],
+  );
 
   return { value, setValue, playing, direction, play, stop, reset, nudge };
 }
