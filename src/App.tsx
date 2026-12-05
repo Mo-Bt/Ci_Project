@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Navigation, Hero, PipelineSection, DatasetSection, Footer } from './components/sections/Overview';
 import { ImageLabSections } from './components/labs/ImageExplorer';
+import { CommandPalette } from './components/CommandPalette';
+import { ResearchSnapshot } from './components/ResearchSnapshot';
 
 const ArchitectureSection = lazy(() => import('./components/sections/Model').then((module) => ({ default: module.ArchitectureSection })));
 const MathSection = lazy(() => import('./components/sections/Model').then((module) => ({ default: module.MathSection })));
@@ -24,8 +26,10 @@ function SectionFallback() {
 export default function App() {
   return <>
     <Navigation />
+    <CommandPalette />
     <main id="main-content">
       <Hero />
+      <ResearchSnapshot />
       <PipelineSection />
       <DatasetSection />
       <ImageLabSections />
