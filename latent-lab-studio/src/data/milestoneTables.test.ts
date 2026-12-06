@@ -6,6 +6,8 @@ describe('milestoneTables', () => {
     expect(hyperparameterTrials).toHaveLength(15);
     const chosen = hyperparameterTrials.filter((t) => t.chosen);
     expect(chosen).toHaveLength(4);
+    expect(chosen.find((t) => t.method === 'linear_probe')?.trial).toBe(4);
+    expect(chosen.find((t) => t.method === 'mlp_probe')?.trial).toBe(2);
   });
 
   it('builds all four official tables and serializes valid CSV and LaTeX', () => {

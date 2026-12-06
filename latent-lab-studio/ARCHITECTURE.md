@@ -6,7 +6,7 @@ This directory (`latent-lab-studio/`) is a self-contained architectural redesign
 
 ## 1. Key Problems Solved from the Original Site
 
-1. **Overwhelming 20-Section Single-Scroll Page**: Replaced with **6 focused Workspace Chapters** (`Overview`, `Vision Labs`, `VAE Model`, `Latent Space`, `Classification`, `Review & Code`), paired with a sticky chapter outline sidebar, guided Previous/Next chapter transitions, and full deep-link hash routing (`#convolution`, `#latent-space`, etc.).
+1. **Overwhelming 20-Section Single-Scroll Page**: Replaced with **7 focused Workspace Chapters** (`Overview`, `Vision Labs`, `VAE Model`, `Latent Space`, `Classification`, `Review & Code`, `Full Notebook`), paired with a sticky chapter outline sidebar, guided Previous/Next chapter transitions, and full deep-link hash routing (`#convolution`, `#latent-space`, `#notebook-viewer`, etc.).
 2. **Small, Low-Contrast Typography**:
    - Upgraded font pairings to **Plus Jakarta Sans Variable** (display/headings), **Inter Variable** (UI & reading copy), and **JetBrains Mono Variable** (tabular metrics & code).
    - Enforced a strict **18px (`1.125rem`) body copy floor**, **16px (`1rem`) UI controls**, **14px (`0.875rem`) minimum floor** across all captions, badges, tables, and SVG chart axes, and **1.15em–1.26em KaTeX equations**.
@@ -20,7 +20,7 @@ This directory (`latent-lab-studio/`) is a self-contained architectural redesign
    - Built an interactive **Hero VAE Dataflow Inspector** (6 clickable stages from 64×64 input to downstream probes).
    - Added **Oral Defense Presenter Mode** (`AppShell`, `PreferencesContext`) with centered 1180px layout, larger reading scale, floating bottom-right control bar, and `←`/`→`/`Esc` keyboard navigation.
    - Added a **Multi-Run 6-Curve Overlay** (`ModelChapter`) comparing all 6 controlled VAE runs simultaneously with side-by-side epoch inspection.
-   - Surfaced all **15 recorded notebook figures** inside a tabbed **Complete Notebook Figures Gallery** (`LatentChapter` & `ClassificationChapter`) with a full-screen zoomable **Figure Lightbox** (`FigureLightbox`).
+   - Built a dedicated **`07 · Full Notebook` Explorer** (`NotebookChapter.tsx` + lazy `public/data/notebook-export.json`) displaying all **53 cells**, execution text outputs, phase/figure filters, and all **18 figures** from `CI_Project_Final12_(1).ipynb`.
    - Added all **15 verified hyperparameter trials** (`milestoneTables.ts`, `ClassificationChapter`) + full 10-column **Table 1.3** (including Training Time, Inference Latency ms/img, and Peak GPU Memory MB).
    - Added **Official Milestone 1 Tables (1.1–1.4)** with 1-click **Copy LaTeX** and **Download CSV**, plus **Oral Defense Q&A** & **Submission Readiness / AI Disclosure** (`ReviewChapter`).
    - Upgraded the **Command Palette (`Ctrl+K` / `/`)** to search chapters, all 23 sections, glossary terms, and live display actions (theme, text scale, presenter mode).
@@ -93,4 +93,4 @@ latent-lab-studio/
 
 ## 3. Scientific Integrity Guarantees
 
-Every scientific metric, confusion matrix count, training curve point, 1,282-point `latents.bin` embedding, and requirement status matches the verified Milestone 1 notebook (`Copy_of_CI_Project.ipynb`) without fabricating metrics or pretending live checkpoint inference exists.
+Every scientific metric, confusion matrix count, training curve point, 1,282-point `latents.bin` embedding, and requirement status matches Team T09's executed final Milestone 1 notebook (`CI_Project_Final12_(1).ipynb`) without fabricating metrics or pretending live checkpoint inference exists.

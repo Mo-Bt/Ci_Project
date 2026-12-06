@@ -222,10 +222,10 @@ export function ReviewChapter({
               <h3>Milestone 1 Submission Readiness</h3>
             </div>
             <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 10, color: 'var(--text-secondary)' }}>
-              <li>Keep official graded GitHub repo <strong>private</strong> with all 5 members + teaching team added, PR merge-commit only, tagged <code>m1-final</code>.</li>
-              <li>Commit <code>results/predictions.md</code> before main runs and store SHA-256 hashes in <code>results/checkpoints.csv</code>.</li>
-              <li>Archive <code>reconstructions_val.png</code>, the 10-class preprocessed grid, and the reproducible subset-builder script.</li>
-              <li>Include the generated Git Contribution Table & weekly commits chart in <code>report/</code>.</li>
+              <li>Keep official graded Team T09 GitHub repo <strong>private</strong> with all 5 members + teaching team added, PR merge-commit only, tagged <code>m1-final</code>.</li>
+              <li>Remove the Drive-only <code>rm -rf .git</code> cell before running on the team repo; commit <code>results/predictions.md</code> and <code>results/checkpoints.csv</code>.</li>
+              <li>All 5 required PDF Page 4 figures (dataset samples, VAE curves, VAL reconstructions, latent projections/traversals/interpolations, TEST confusion matrix) are now verified in <code>CI_Project_Final12_(1).ipynb</code>.</li>
+              <li>Include the generated Git Contribution Table &amp; weekly commits chart in <code>report/</code>.</li>
             </ul>
           </div>
 
@@ -239,10 +239,10 @@ export function ReviewChapter({
             </p>
             <div className="callout simulation">
               <strong>Recommended Report Statement:</strong> PyTorch VAE, training loops, latent evaluations, and classifier
-              benchmarks were run by the team on Google Colab (Tesla T4) in <code>Copy_of_CI_Project.ipynb</code> /{' '}
-              <code>CI_Project_(2).ipynb</code>. AI coding assistance (Antigravity / Gemini) was used to build the
-              interactive visualization studio (<code>latent-lab-studio/</code>) and refactor verification tooling; all
-              experimental numbers remain strictly derived from recorded notebook outputs.
+              benchmarks were executed by Team T09 on Google Colab (Tesla T4) in <code>CI_Project_Final12_(1).ipynb</code>.
+              AI coding assistance (Antigravity / Gemini) was used to build the interactive visualization studio (
+              <code>latent-lab-studio/</code>) and notebook review tooling; all metrics, splits, and figures are strictly
+              derived from the executed notebook outputs.
             </div>
           </div>
         </div>

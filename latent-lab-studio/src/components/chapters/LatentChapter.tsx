@@ -480,40 +480,41 @@ export function LatentChapter() {
           </div>
         </div>
 
-        <Callout variant="danger" title="Unresolved artifact discrepancy">
-          Notebook Cell 25 reports top active dimensions <strong>[36, 67]</strong> (variances 1.656, 1.586), while the
-          downloaded <code>val_mu.npy</code> reports top dimensions <strong>[63, 88]</strong> (variances 3.481, 3.446).
-          Traversal frames below preserve the notebook’s original Cell 43 outputs.
+        <Callout variant="success" title="Resolved active dimensions & artifact integrity">
+          In <code>CI_Project_Final12_(1).ipynb</code> (Cells 25 &amp; 30), the <code>exp1_baseline</code> checkpoint,
+          <code>val_mu.npy</code> (1,282 × 128), and traversal figures agree completely: all <strong>128/128</strong>{' '}
+          latent dimensions remain active, led by dimensions <strong>[67, 36, 59, 66]</strong> (Dim 67 variance = 1.68506;
+          Dim 36 variance = 1.58201).
         </Callout>
 
         <div className="grid-3">
           <div className="card stack-md" style={{ gap: 8 }}>
             <Dna size={22} className="violet" />
-            <div className="stat-value">0.3393</div>
+            <div className="stat-value">0.3284</div>
             <div className="stat-label">5-Fold Cosine k-NN Acc</div>
-            <p className="small">Neighborhoods encode signal, though classes overlap heavily.</p>
+            <p className="small">± 0.0169 — semantic signal exists, though neighborhoods overlap.</p>
           </div>
           <div className="card stack-md" style={{ gap: 8 }}>
             <Layers3 size={22} className="accent" />
-            <div className="stat-value">−0.0093</div>
-            <div className="stat-label">Silhouette Score</div>
-            <p className="small">Near zero: unsupervised clusters are not linearly separated.</p>
+            <div className="stat-value">−0.0090</div>
+            <div className="stat-label">Silhouette Score (Cosine)</div>
+            <p className="small">Near zero: unsupervised classes are not linearly separated.</p>
           </div>
           <div className="card stack-md" style={{ gap: 8 }}>
             <GitCompareArrows size={22} className="green" />
-            <div className="stat-value">57</div>
-            <div className="stat-label">Cocker ↔ Sussex Errors</div>
-            <p className="small">Largest mutual k-NN confusion pair; 45 for partridge ↔ cicada.</p>
+            <div className="stat-value">41</div>
+            <div className="stat-label">Partridge ↔ Cicada Errors</div>
+            <p className="small">Top k-NN overlap pair; followed by pirate ↔ wing (39) and cocker ↔ Sussex (36).</p>
           </div>
         </div>
 
         <div className="card card-elevated stack-md">
           <div className="spread">
             <div>
-              <h3>Complete Notebook Figures Gallery</h3>
-              <p className="small">All recorded Milestone 1 latent-space figures from the notebook. Click any figure to inspect full resolution.</p>
+              <h3>Complete Final Notebook Figures Gallery</h3>
+              <p className="small">All 11 latent-space illustrations directly from CI_Project_Final12_(1).ipynb (including unscaled PCA &amp; colored UMAP grid).</p>
             </div>
-            <EvidenceBadge kind="actual">12 latent figures</EvidenceBadge>
+            <EvidenceBadge kind="actual">11 latent figures</EvidenceBadge>
           </div>
 
           <Tabs
@@ -521,9 +522,9 @@ export function LatentChapter() {
             value={figureTab}
             onChange={setFigureTab}
             options={[
-              { value: 'projections', label: 'Projections (6)' },
+              { value: 'projections', label: 'Projections (4)' },
               { value: 'overlap', label: 'Class Overlap' },
-              { value: 'traversals', label: 'Traversals (2)' },
+              { value: 'traversals', label: 'Traversals (3)' },
               { value: 'interpolations', label: 'Interpolations (3)' },
             ]}
           />
@@ -531,34 +532,24 @@ export function LatentChapter() {
           {figureTab === 'projections' && (
             <div className="grid-2">
               <FigureCard
-                src="/assets/figures/umap-comparison.webp"
-                alt="UMAP comparison between VAE and fine-tuned representations"
-                caption="Cell 65: VAE vs fine-tuned UMAP fitted separately."
+                src="/assets/final12/umap-vae-vs-finetuned.webp"
+                alt="UMAP Comparison: Unsupervised VAE vs Fine-Tuned Encoder"
+                caption="Cell 52 (D13): Unsupervised pixel-level VAE cloud (left) vs sharp semantic clusters after fine-tuning (right)."
               />
               <FigureCard
-                src="/assets/figures/tsne-val-means.webp"
-                alt="t-SNE projection of validation posterior means"
-                caption="Cell 35: Direct 2D t-SNE projection of 1,282 VAL posterior means."
+                src="/assets/final12/tsne-val-means.webp"
+                alt="Raw Euclidean t-SNE Visualization of VAE Latent Means on VAL"
+                caption="Cell 27 (C01): Direct Euclidean t-SNE projection of 1,282 VAL posterior means."
               />
               <FigureCard
-                src="/assets/figures/latent-comparative.webp"
-                alt="Comparative latent space projections"
-                caption="Cell 24: PCA(20) + cosine t-SNE & UMAP comparative projection view."
+                src="/assets/final12/latent-comparative.webp"
+                alt="Unscaled PCA → Cosine t-SNE & UMAP Projections"
+                caption="Cell 28 (C02): Unscaled PCA(20) → cosine t-SNE & UMAP showing clear sky/water grouping (pirate, wing, boathouse)."
               />
               <FigureCard
-                src="/assets/figures/latent-per-class.webp"
-                alt="Per-class latent space distribution"
-                caption="Cell 24: Per-class density and highlight breakdown across all 10 classes."
-              />
-              <FigureCard
-                src="/assets/figures/umap-vae.webp"
-                alt="Frozen VAE encoder UMAP"
-                caption="Cell 65: Standalone UMAP projection of frozen VAE posterior means."
-              />
-              <FigureCard
-                src="/assets/figures/umap-finetuned.webp"
-                alt="Fine-tuned encoder UMAP"
-                caption="Cell 65: Standalone UMAP projection after end-to-end fine-tuning."
+                src="/assets/final12/umap-per-class.webp"
+                alt="Per-Class Colored UMAP Clusters & Centroids"
+                caption="Cell 28 (C02): Per-class UMAP subplots colored with matching tab10 class colors and black X centroids."
               />
             </div>
           )}
@@ -566,12 +557,12 @@ export function LatentChapter() {
           {figureTab === 'overlap' && (
             <div className="stack-md">
               <FigureCard
-                src="/assets/figures/overlap-examples.webp"
-                alt="Recorded class overlap examples in latent space"
-                caption="Cell 24–25: Visual comparison of the most overlapping class pairs in cosine k-NN (Cocker ↔ Sussex spaniel: 57 mutual errors; Partridge ↔ Cicada: 45; Pirate ↔ Wing: 39)."
+                src="/assets/final12/overlap-examples.webp"
+                alt="Most Overlapping Pair: Partridge vs Cicada"
+                caption="Cell 29 (C03): Top mutual cosine k-NN overlap pair — partridge vs cicada (41 mutual errors; pirate ↔ wing: 39; cocker ↔ Sussex: 36)."
               />
               <Callout variant="info" title="Why these classes overlap">
-                Without label supervision, the reconstruction objective groups images by global color palette, fur/foliage texture, and silhouette rather than fine-grained semantic taxonomy (e.g., two spaniel breeds or camouflaged insects on natural backgrounds).
+                Without label supervision, pixel-level reconstruction groups images by speckled brown/tan subjects on green foliage or bark (partridge vs cicada) and blue sky/water backgrounds (pirate ship vs airplane wing).
               </Callout>
             </div>
           )}
@@ -579,14 +570,19 @@ export function LatentChapter() {
           {figureTab === 'traversals' && (
             <div className="grid-2">
               <FigureCard
-                src="/assets/figures/traversal-upgraded.webp"
-                alt="Upgraded traversal along top 4 active latent dimensions"
-                caption="Cell 25: Multi-dimension latent traversal (−3 to +3 SD) along top active directions."
+                src="/assets/final12/traversal-top4.webp"
+                alt="Upgraded Latent Traversal: Top 4 Active Dimensions (67, 36, 59, 66)"
+                caption="Cell 30 (C04): −3 to +3 SD traversal across top 4 active dimensions (67, 36, 59, 66)."
               />
               <FigureCard
-                src="/assets/figures/traversal-recorded.webp"
-                alt="Recorded traversal for dimensions 36 and 67"
-                caption="Cell 42: Recorded 7-step traversal of dimensions 36 and 67 on cocker spaniel."
+                src="/assets/final12/traversal-top2.webp"
+                alt="Latent Traversal of Top 2 Active Dimensions (Dims 67 & 36)"
+                caption="Cell 30 (C04): 7-step traversal of top 2 active dimensions (67 & 36) on cocker spaniel."
+              />
+              <FigureCard
+                src="/assets/final12/traversal-original.webp"
+                alt="Original VAL Cocker Spaniel Endpoint for Traversal"
+                caption="Cell 30 (C04): Original 64×64 VAL cocker spaniel baseline image prior to latent perturbation."
               />
             </div>
           )}
@@ -594,19 +590,19 @@ export function LatentChapter() {
           {figureTab === 'interpolations' && (
             <div className="grid-2">
               <FigureCard
-                src="/assets/figures/interpolation-upgraded.webp"
-                alt="Multi-pair latent space interpolations"
-                caption="Cell 26: Linear latent interpolations across multiple class pairs."
+                src="/assets/final12/interp-3pairs.webp"
+                alt="Latent Interpolation Across 3 Diverse Class Pairs"
+                caption="Cell 31 (C05): Linear latent chords across cocker → loaf, partridge → dragonfly, and boathouse → pirate."
               />
               <FigureCard
-                src="/assets/figures/interpolation-recorded.webp"
-                alt="Primary cocker spaniel to French loaf interpolation"
-                caption="Cell 47: 11-step recorded interpolation between cocker spaniel and French loaf."
+                src="/assets/final12/interp-primary.webp"
+                alt="11-Step Latent Interpolation: Cocker Spaniel → French Loaf"
+                caption="Cell 31 (C05): 11-step recorded interpolation between cocker spaniel and French loaf."
               />
               <FigureCard
-                src="/assets/figures/interpolation-originals.webp"
-                alt="Original endpoint validation images for interpolation"
-                caption="Cell 45: Original ground-truth endpoint images before encoding and decoding."
+                src="/assets/final12/interp-endpoints.webp"
+                alt="Primary Interpolation Endpoints: Cocker Spaniel & French Loaf"
+                caption="Cell 31 (C05): Original ground-truth endpoint images before encoding and decoding."
               />
             </div>
           )}
@@ -628,7 +624,7 @@ export function LatentChapter() {
         onOption={(v) => setTravSeq(v as 'dim36' | 'dim67')}
         valueLabel="Std Dev (SD)"
         formula="z_i(t)=z_i+t,\quad z_{j\ne i}=z_j"
-        caveat="Recorded Cell 43 decoder outputs; not regenerated from val_mu.npy due to the dimension-order discrepancy."
+        caveat="Recorded Cell 30 (C04) decoder outputs along top active dimensions 36 and 67 (matching exp1_baseline)."
       />
 
       {/* SECTION 13: INTERPOLATION */}

@@ -15,15 +15,15 @@ import {
 export function ClassificationChapter() {
   const [method, setMethod] = useState('finetuned_encoder');
   const [demoMode, setDemoMode] = useState<'recorded' | 'limits'>('recorded');
-  const [trueClass, setTrueClass] = useState(2);
-  const [predictedClass, setPredictedClass] = useState(1);
+  const [trueClass, setTrueClass] = useState(8);
+  const [predictedClass, setPredictedClass] = useState(5);
 
   const [labelsBudget, setLabelsBudget] = useState<10 | 100>(10);
   const [budgetMethod, setBudgetMethod] = useState('finetuned_encoder');
   const [trialFilter, setTrialFilter] = useState<'all' | HyperparameterTrial['method']>('all');
 
-  const [rowIdx, setRowIdx] = useState(2);
-  const [colIdx, setColIdx] = useState(1);
+  const [rowIdx, setRowIdx] = useState(8);
+  const [colIdx, setColIdx] = useState(5);
   const [normalizeCm, setNormalizeCm] = useState(false);
 
   const currentMethod = classifierMethods.find((m) => m.method === method)!;
@@ -105,7 +105,7 @@ export function ClassificationChapter() {
           <div className="card card-elevated stack-md">
             <div className="spread">
               <span className="evidence-badge info">Selected Method</span>
-              <EvidenceBadge kind="actual">Cells 57–62</EvidenceBadge>
+              <EvidenceBadge kind="actual">Cells 45–48 · Deferred TEST</EvidenceBadge>
             </div>
             <h3>{currentMethod.title}</h3>
             <p>{currentMethod.note}</p>
@@ -378,8 +378,8 @@ export function ClassificationChapter() {
               </div>
             </div>
             <Callout variant="success" title="10% Label Conclusion">
-              At 10% labels, VAE fine-tuning (0.428 ± 0.025) and supervised baseline (0.442 ± 0.032) overlap within
-              seed variability and are treated as a tie.
+              At 10% labels (1,154 stratified), supervised training (0.450 ± 0.014 TEST acc / 0.449 F1) outperforms
+              VAE fine-tuning (0.401 ± 0.007 acc / 0.398 F1). At 100% labels, both tie on VAL (0.725 F1).
             </Callout>
             <p className="caption">
               Accuracy change: {budgetDelta >= 0 ? '+' : ''}
@@ -389,9 +389,9 @@ export function ClassificationChapter() {
         </div>
 
         <FigureCard
-          src="/assets/figures/label-efficiency.webp"
+          src="/assets/final12/label-efficiency.webp"
           alt="Label efficiency comparison across 10% and 100% label budgets"
-          caption="Notebook Cell 62 output: 10% (1,154 stratified labels, 3 seeds) vs 100% (11,536 labels). Click to inspect full resolution."
+          caption="Notebook Cell 50 (D11) output: 10% (1,154 stratified labels, 3 seeds) vs 100% (11,536 labels) with updated clean annotation layout."
         />
       </section>
 
@@ -403,7 +403,7 @@ export function ClassificationChapter() {
           eyebrow="Tuning Protocol Compliance"
           title="All 15 recorded hyperparameter trials (≤ 8 per model)."
           description="CSE473 rules cap tuning at 8 trials per model on 100% labels and require reporting every trial. Frozen probes and end-to-end encoders were selected strictly by VAL macro-F1."
-          actions={<EvidenceBadge kind="actual">Cells 58–59 · 15 trials</EvidenceBadge>}
+          actions={<EvidenceBadge kind="actual">Cells 45–46 · 15 trials</EvidenceBadge>}
         />
 
         <Segmented
@@ -471,26 +471,26 @@ export function ClassificationChapter() {
           number="18"
           eyebrow="Evaluation & Confusion Matrix"
           title="The final evidence, including its limits."
-          description="Explore the interactive 10×10 TEST confusion matrix for the VAL-selected best project model (Supervised baseline · 100% labels · seed 1)."
+          description="Explore the interactive 10×10 TEST confusion matrix for the VAL-locked best project model (Supervised baseline · 100% labels · seed 0)."
         />
 
         <div className="card card-elevated spread">
           <div>
-            <span className="field-label">Best Project Classifier</span>
-            <h3>Supervised Baseline · 100% Labels · Seed 1</h3>
-            <p className="small">Selected by highest mean VAL macro-F1 (excluding external ResNet-18 reference).</p>
+            <span className="field-label">Best Project Classifier (Locked on VAL)</span>
+            <h3>Supervised Baseline · 100% Labels · Seed 0</h3>
+            <p className="small">Selected strictly on highest mean VAL macro-F1 before deferred TEST evaluation (excluding ResNet-18 reference).</p>
           </div>
           <div className="row-wrap" style={{ gap: 28 }}>
             <div>
-              <div className="stat-value green">0.732</div>
+              <div className="stat-value green">0.708</div>
               <div className="stat-label">TEST Acc</div>
             </div>
             <div>
-              <div className="stat-value accent">0.732</div>
+              <div className="stat-value accent">0.708</div>
               <div className="stat-label">TEST Macro-F1</div>
             </div>
             <div>
-              <div className="stat-value">366 / 500</div>
+              <div className="stat-value">354 / 500</div>
               <div className="stat-label">Correct</div>
             </div>
           </div>
@@ -675,14 +675,14 @@ export function ClassificationChapter() {
 
         <div className="grid-2">
           <FigureCard
-            src="/assets/figures/confusion-matrix.webp"
-            alt="Recorded best-classifier confusion matrix"
-            caption="Notebook Cell 64 original figure. Click to inspect full resolution."
+            src="/assets/final12/confusion-matrix.webp"
+            alt="TEST Confusion Matrix — Supervised Baseline (100% Labels, Seed 0)"
+            caption="Notebook Cell 51 (D12): Official TEST confusion matrix (0.708 acc/F1; wing → boathouse 17, Sussex → cocker 16)."
           />
           <FigureCard
-            src="/assets/figures/validation-curves.webp"
-            alt="Recorded classifier validation curves"
-            caption="Notebook Cell 63 validation accuracy and macro-F1 curves."
+            src="/assets/final12/val-curves.webp"
+            alt="Classifier VAL Macro-F1 Learning Curves (100% & 10% Labels, Seed 0)"
+            caption="Notebook Cell 50 (D11): Validation macro-F1 trajectories across 3,000 steps for 100% and 10% label budgets."
           />
         </div>
       </section>

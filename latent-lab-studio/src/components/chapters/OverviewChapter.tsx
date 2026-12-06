@@ -21,6 +21,7 @@ import {
   AnimatedMetric,
   Callout,
   EvidenceBadge,
+  FigureCard,
   MathFormula,
   SectionHeader,
   SpotlightCard,
@@ -260,9 +261,9 @@ export function OverviewChapter({
           </div>
           <div className="hero-kpi">
             <strong>
-              <AnimatedMetric value={0.732} decimals={3} />
+              <AnimatedMetric value={0.708} decimals={3} />
             </strong>
-            <span>Best TEST Accuracy</span>
+            <span>Locked TEST Acc</span>
           </div>
         </div>
 
@@ -270,7 +271,7 @@ export function OverviewChapter({
         <div>
           <div className="eyebrow">
             <span>EXECUTIVE VERDICT</span>
-            <span>WHAT THE EXPERIMENTS ACTUALLY SHOWED</span>
+            <span>TEAM T09 · WHAT THE EXPERIMENTS ACTUALLY SHOWED</span>
           </div>
           <div className="bento-verdict">
             <SpotlightCard elevated>
@@ -281,7 +282,7 @@ export function OverviewChapter({
               <div className="stat-value accent">{linearProbe.testF1.toFixed(3)}</div>
               <h3 style={{ marginTop: 8, marginBottom: 8 }}>Measurable signal, limited linear split</h3>
               <p className="small">
-                The frozen VAE encoder’s linear probe reaches 0.374 TEST macro-F1 (0.460 with an MLP probe),
+                The frozen VAE encoder’s linear probe reaches 0.380 TEST macro-F1 (0.437 with an MLP probe),
                 proving class structure exists without labels.
               </p>
               <button
@@ -317,10 +318,10 @@ export function OverviewChapter({
                   </span>
                 </div>
               </div>
-              <h3 style={{ marginBottom: 8 }}>Supervised baseline leads at 100% labels</h3>
+              <h3 style={{ marginBottom: 8 }}>100% tie · 10% supervised wins</h3>
               <p className="small">
-                At 100% labels, supervised training beats VAE fine-tuning (0.721 vs 0.666 F1); at 10% labels, both
-                tie within seed variance.
+                At 100% labels, both tie on VAL (0.725 F1) and sit within 1 SD on TEST; at 10% labels, supervised
+                training leads clearly (0.449 vs 0.398 F1).
               </p>
               <button
                 type="button"
@@ -335,24 +336,24 @@ export function OverviewChapter({
 
             <SpotlightCard elevated>
               <div className="spread" style={{ marginBottom: 12 }}>
-                <span className="caption mono">03 / SCIENTIFIC BOUNDARY</span>
-                <EyeOff size={20} className="rose" />
+                <span className="caption mono">03 / PROTOCOL & REPRODUCIBILITY</span>
+                <EyeOff size={20} className="accent" />
               </div>
-              <div className="stat-value rose" style={{ fontSize: '1.7rem' }}>
-                No Live Checkpoint
+              <div className="stat-value accent" style={{ fontSize: '1.7rem' }}>
+                SHA-256 Verified
               </div>
-              <h3 style={{ marginTop: 8, marginBottom: 8 }}>Honest distinction of browser vs notebook</h3>
+              <h3 style={{ marginTop: 8, marginBottom: 8 }}>Strict VAL lock & full asset provenance</h3>
               <p className="small">
-                Pixel, tensor, convolution, and ELBO labs compute live in your browser. Trained forward-pass inference
-                is disabled because no verified checkpoint is bundled.
+                Dataset fingerprint <code>5798dbf1</code>, 157 grayscale converted to RGB (0 rejected), and all 18
+                final notebook figures bundled locally.
               </p>
               <button
                 type="button"
                 className="btn sm ghost"
                 style={{ marginTop: 16 }}
-                onClick={() => onNavigate('review', 'coverage')}
+                onClick={() => onNavigate('notebook', 'notebook-viewer')}
               >
-                <span>Read 18-item audit</span>
+                <span>Inspect full notebook</span>
                 <ArrowRight size={15} />
               </button>
             </SpotlightCard>
@@ -519,7 +520,7 @@ export function OverviewChapter({
             <div className="spread">
               <div>
                 <div className="eyebrow" style={{ marginBottom: 6 }}>
-                  <span>CLASS {String(currentClass.id).padStart(2, '0')}</span>
+                  <span>CLASS {String(currentClass.id).padStart(2, '0')} · {currentClass.wordnetId}</span>
                 </div>
                 <h3>{currentClass.name}</h3>
               </div>
@@ -540,16 +541,16 @@ export function OverviewChapter({
 
             <div className="grid-3">
               <div className="card" style={{ padding: 14 }}>
+                <span className="field-label">TRAIN Count</span>
+                <strong>{currentClass.trainCount}</strong>
+              </div>
+              <div className="card" style={{ padding: 14 }}>
                 <span className="field-label">VAL Count</span>
                 <strong>{currentClass.valCount}</strong>
               </div>
               <div className="card" style={{ padding: 14 }}>
                 <span className="field-label">TEST Count</span>
                 <strong>{currentClass.testCount}</strong>
-              </div>
-              <div className="card" style={{ padding: 14 }}>
-                <span className="field-label">TRAIN Count</span>
-                <strong>{currentClass.trainCount ?? 'Not exported'}</strong>
               </div>
             </div>
 
@@ -593,14 +594,21 @@ export function OverviewChapter({
         </div>
 
         <div className="grid-2">
-          <Callout variant="success" title="Verified split integrity">
-            11,536 + 1,282 + 500 = 13,318. The notebook asserts pairwise disjoint split indices and complete coverage.
+          <Callout variant="success" title="Verified split integrity & builder">
+            11,536 + 1,282 + 500 = 13,318 (SHA-256 <code>5798dbf1104037f4</code>). <code>src/build_subset.py</code>{' '}
+            converted 157 grayscale images to RGB (13,161 RGB; 0 rejected).
           </Callout>
-          <Callout variant="warning" title="Unavailable builder metadata">
-            Per-class TRAIN counts and raw ImageNet conversion logs are absent because the source subset-builder script
-            is not included.
+          <Callout variant="info" title="Fixed 10% stratified subset">
+            1,154 TRAIN labels (<code>117/class</code>; <code>101</code> for pirate) locked under SHA-256{' '}
+            <code>77cb489b1adf262c</code> and verified identical across seeds 0, 1, 2.
           </Callout>
         </div>
+
+        <FigureCard
+          src="/assets/final12/dataset-samples.webp"
+          alt="Team T09 Preprocessed Training Images (64x64 RGB) — 5 Samples per Class"
+          caption="Notebook Cell 11 (A05): Five preprocessed 64×64 RGB training samples from every assigned ImageNet class (note pirate = pirate ships, wing = aircraft wings). Click to inspect full resolution."
+        />
       </section>
     </div>
   );

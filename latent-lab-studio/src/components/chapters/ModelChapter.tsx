@@ -23,6 +23,7 @@ import {
   Callout,
   CodeBlock,
   EvidenceBadge,
+  FigureCard,
   MathFormula,
   RangeField,
   SectionHeader,
@@ -723,10 +724,37 @@ export function ModelChapter({
               })}
             </div>
             <Callout variant="success" title="Selected Model">
-              <code>exp1_baseline</code> achieves the lowest final VAL −ELBO (7,073.88) and drives all downstream
+              <code>exp1_baseline</code> achieves the lowest final VAL −ELBO (7,074.67) and drives all downstream
               probes.
             </Callout>
           </div>
+        </div>
+
+        <div className="card card-elevated stack-md">
+          <div className="spread">
+            <div>
+              <h3>Recorded VAE Diagnostic Figures (Cell 24 · B09)</h3>
+              <p className="small">Official 6-run comparison, 50-epoch reconstruction/KL curves, and VAL reconstructions across all 10 classes.</p>
+            </div>
+            <EvidenceBadge kind="actual">Cell 24 · B09</EvidenceBadge>
+          </div>
+          <div className="grid-2">
+            <FigureCard
+              src="/assets/final12/vae-training-curves.webp"
+              alt="exp1_baseline 50-epoch training and validation curves"
+              caption="Cell 24: Reconstruction loss, KL divergence, and VAL −ELBO curves for selected exp1_baseline."
+            />
+            <FigureCard
+              src="/assets/final12/vae-comparison.webp"
+              alt="6-run controlled VAE comparison figure"
+              caption="Cell 24: Side-by-side comparison of all six controlled VAE configurations."
+            />
+          </div>
+          <FigureCard
+            src="/assets/final12/vae-reconstructions-val.webp"
+            alt="VAL reconstructions for every class"
+            caption="Cell 24: Original VAL images paired with exp1_baseline decoder reconstructions across every class."
+          />
         </div>
 
         <div className="grid-2">

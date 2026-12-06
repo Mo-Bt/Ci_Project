@@ -107,13 +107,13 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
+  gap: 5px;
+  padding: 7px 9px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   font-weight: 600;
   white-space: nowrap;
   transition: color 0.18s ease;
@@ -306,7 +306,7 @@ html[data-presenter='true'] .workspace-grid {
 .present-btn-label {
   display: none;
 }
-@media (min-width: 1380px) {
+@media (min-width: 1480px) {
   .present-btn-label {
     display: inline;
   }

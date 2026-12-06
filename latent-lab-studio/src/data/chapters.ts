@@ -4,7 +4,8 @@ export type ChapterId =
   | 'model'
   | 'latent'
   | 'classification'
-  | 'review';
+  | 'review'
+  | 'notebook';
 
 export interface ChapterSectionMeta {
   id: string;
@@ -99,6 +100,16 @@ export const CHAPTERS: ChapterMeta[] = [
       { id: 'coverage', number: '21', label: 'Requirements Audit', description: 'Honest mapping of all 18 Milestone 1 requirements to implemented evidence and gaps.', keywords: ['r1', 'r18', 'implemented', 'missing', 'partial', 'unverifiable'] },
       { id: 'code', number: '22', label: 'Notebook Code Explorer', description: 'Searchable Python code snippets traced to zero-based cells of Copy_of_CI_Project.ipynb.', keywords: ['python', 'pytorch', 'cell', 'snippet', 'code'] },
       { id: 'glossary', number: '23', label: 'Scientific Glossary', description: 'Plain-language, technical, mathematical, and project-specific definitions.', keywords: ['terms', 'definitions', 'formulas'] },
+    ],
+  },
+  {
+    id: 'notebook',
+    index: '07',
+    title: 'Full Notebook',
+    shortTitle: 'Notebook',
+    description: 'Complete 53-cell executed Colab notebook (CI_Project_Final12_(1).ipynb) with code, logs, and all 18 figures.',
+    sections: [
+      { id: 'notebook-viewer', number: '24', label: 'Notebook Cell Explorer', description: 'Browse, search, and inspect every code cell, output log, and embedded figure from Team T09’s executed notebook.', keywords: ['ipynb', 'colab', 'cells', 'outputs', 'logs', 'notebook', 'all code'] },
     ],
   },
 ];

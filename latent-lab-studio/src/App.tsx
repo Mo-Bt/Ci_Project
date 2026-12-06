@@ -25,6 +25,9 @@ const ClassificationChapter = lazy(() =>
 const ReviewChapter = lazy(() =>
   import('./components/chapters/ReviewChapter').then((m) => ({ default: m.ReviewChapter })),
 );
+const NotebookChapter = lazy(() =>
+  import('./components/chapters/NotebookChapter').then((m) => ({ default: m.NotebookChapter })),
+);
 
 function resolveInitialChapter(): ChapterId {
   const hash = window.location.hash.replace('#', '');
@@ -161,6 +164,7 @@ function StudioWorkspace() {
                     {activeChapter === 'latent' && <LatentChapter />}
                     {activeChapter === 'classification' && <ClassificationChapter />}
                     {activeChapter === 'review' && <ReviewChapter onNavigate={navigate} />}
+                    {activeChapter === 'notebook' && <NotebookChapter />}
                   </Suspense>
                 </motion.div>
               </AnimatePresence>
